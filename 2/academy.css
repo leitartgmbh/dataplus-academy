@@ -207,6 +207,8 @@ kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid var(--li
 .bv-body { flex: 1 1 auto; min-height: 0; display: grid; gap: 16px; }
 .bv-body.figs { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr) auto; }
 .bv-body.figs .feature { grid-row: span 2; display: grid; grid-template-rows: subgrid; }
+.bv-body.figs.with-people { grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)) minmax(180px, 240px); column-gap: 32px; }
+.people-side { grid-row: span 2; display: grid; align-content: center; gap: 24px; min-width: 0; }
 .bv-body.split { grid-template-columns: minmax(0, .75fr) minmax(0, 1.5fr); align-items: start; }
 .bv-body.split .links.grid { grid-template-columns: 1fr; gap: 8px; }
 .bv-body.people { grid-template-columns: repeat(auto-fit, minmax(200px, 260px)); justify-content: start; align-content: center; gap: 28px; padding-left: 120px; }
@@ -420,7 +422,8 @@ kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid var(--li
   .ov-meta { grid-template-columns: 1fr; gap: 8px; }
   .aud-cards { grid-template-columns: 1fr; }
   .bv-head { grid-template-columns: 1fr; gap: 12px; }
-  .bv-body.figs, .bv-body.split { grid-template-columns: 1fr; grid-template-rows: none; }
+  .bv-body.figs, .bv-body.figs.with-people, .bv-body.split { grid-template-columns: 1fr; grid-template-rows: none; }
+  .people-side { grid-row: auto; }
   .bv-body.people { padding-left: 0; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px; }
   .bv-body.figs .feature { grid-row: auto; display: flex; }
   .zoom { flex: none; }

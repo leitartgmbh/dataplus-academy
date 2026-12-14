@@ -142,7 +142,15 @@
             title: "What that object can do!",
             chip: "Surprise: Visualize",
             text: "Meet Visualize, a very generic object that can show real-time data. We'll show you what it can do.",
-            presenters: ["thanh-son-phan"]
+            presenters: ["thanh-son-phan"],
+            figures: [
+              {
+                src: "media/screenshots/visualize-custom-objects.png", width: 1246, height: 725,
+                alt: "Qlik sheet editor: 1 the Custom objects panel, 2 Visualize in the Leitart extension list, 3 the Custom Html tile in the Choose Extension Type dialog, next to CSS, IFrame, Lines, News Ticker and Tour Guide",
+                title: "Where to find it",
+                text: "In the sheet editor: (1) Custom objects, (2) drag Visualize onto the sheet, (3) choose a type such as Custom Html."
+              }
+            ]
           },
           {
             from: 32, minutes: 5,

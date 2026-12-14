@@ -271,14 +271,15 @@
     if (Array.isArray(b.presenters)) return all.filter(function (p) { return b.presenters.indexOf(p.id) >= 0; });
     return [];
   }
+  function personHtml(p) {
+    return '<div class="person"><span class="avatar" aria-hidden="true"><span class="ini">' + esc(initials(p.name)) + "</span>" +
+      (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : "") + "</span>" +
+      '<div class="pname">' + esc(p.name) + "</div>" + (p.title ? '<div class="ptitle">' + esc(p.title) + "</div>" : "") +
+      (p.role ? '<div class="prole">' + esc(p.role) + "</div>" : "") +
+      (p.email ? '<a class="pmail" href="mailto:' + esc(p.email) + '">' + esc(p.email) + "</a>" : "") + "</div>";
+  }
   function peopleHtml(list) {
-    return '<div class="bv-body people">' + list.map(function (p) {
-      return '<div class="person"><span class="avatar" aria-hidden="true"><span class="ini">' + esc(initials(p.name)) + "</span>" +
-        (p.photo ? '<img src="' + esc(p.photo) + '" alt="">' : "") + "</span>" +
-        '<div class="pname">' + esc(p.name) + "</div>" + (p.title ? '<div class="ptitle">' + esc(p.title) + "</div>" : "") +
-        (p.role ? '<div class="prole">' + esc(p.role) + "</div>" : "") +
-        (p.email ? '<a class="pmail" href="mailto:' + esc(p.email) + '">' + esc(p.email) + "</a>" : "") + "</div>";
-    }).join("") + "</div>";
+    return '<div class="bv-body people">' + list.map(personHtml).join("") + "</div>";
   }
 
   function blockHtml(b, i, t0) {
@@ -288,7 +289,11 @@
     var body = "", headLinks = "";
     var recs = recordingLinks(i).concat(b.missed ? missedLinks() : []), withRecs = recs.concat(b.links || []);
     if (figs.length) {
-      body = '<div class="bv-body figs" style="--cols:' + Math.min(figs.length, 3) + '">' + figs.map(function (f) { return figureHtml(f, i, b); }).join("") + "</div>";
+      // block presenters named by id (not "all") sit in a column to the right of the figures
+      var side = Array.isArray(b.presenters) ? blockPresenters(b) : [];
+      body = '<div class="bv-body figs' + (side.length ? " with-people" : "") + '" style="--cols:' + Math.min(figs.length, 3) + '">' +
+        figs.map(function (f) { return figureHtml(f, i, b); }).join("") +
+        (side.length ? '<div class="people-side">' + side.map(personHtml).join("") + "</div>" : "") + "</div>";
       headLinks = linksHtml(withRecs, i, b);
     } else if (hasPrompts) {
       body = '<div class="bv-body split">' + (linksHtml(b.links, i, b, "grid") || "<div></div>") + promptsHtml(b.prompts) + "</div>";
