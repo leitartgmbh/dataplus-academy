@@ -1,12 +1,16 @@
 /* ==========================================================================
-   DATA+ ACADEMY #2 · content (draft)
-   Not rendered yet: 2/index.html is still the "Coming soon" page. When #2 is
-   branched, copy index.html, academy.css and academy.js from ../1/ into this
-   folder and keep this file (same format as ../1/content/academy.js).
+   DATA+ ACADEMY #2 · content
+   This is the only file to edit for this edition. The renderer (academy.js)
+   reads window.ACADEMY and hard-codes nothing about a session.
+   Field reference: see the header of ../1/content/academy.js. New here:
+     block.missed: true   "Missed Office Hours 01?" link to the recordings of the
+                          latest earlier event (from ../assets/events.js)
    ========================================================================== */
 (function () {
-  var WAITLIST = "https://waitlist.leitart.de";
   var DOCS = "https://wiki.leitart.de/";
+  var ACADEMY_PAGE = "https://www.leitart.de/en/data-plus-academy";
+  var MAIL = { kind: "mail", label: "For more questions", url: "mailto:christof.schwarz@leitart.de", hint: "christof.schwarz@leitart.de" };
+  var DEMO_HUB = "https://demo-leitart.de.qlikcloud.com/sense/app/33f1e11d-9202-42b8-9b13-da3cd2c39f4d/sheet/eYjMVK/state/analysis";
 
   window.ACADEMY = {
     name: "Data+ Academy",
@@ -18,55 +22,147 @@
 
     sessions: [
       {
+        /* as in the announcement email (2026-12-14) and on leitart.de/en/data-plus-academy */
         id: "2026-12",
         eyebrow: "Office Hours 02",
-        title: "Building planning apps",
-        lead: "How to set up a planning app, step by step – a look under the hood of Data+ Forms and Data+ Table.",
+        title: "Building planning",
+        titleAccent: "apps",
+        lead: "Budgets, forecasts and resource plans: planning apps in Qlik need data entry that does more than store single values. This time we look under the hood at the piece that makes this possible, the Data+ Table.",
         date: "2026-12-16",
         start: "2026-12-16T16:00:00+01:00",
         duration: 45,
         language: "English",
         recording: null,
-        presenters: [{ id: "christof-schwarz", role: "Moderator" }],
 
+        presenters: [
+          { id: "christof-schwarz", role: "Moderator" },
+          "ahmad-abou-ezzah",
+          "thanh-son-phan"
+        ],
+
+        /* wrap-up view (last chip). No Session 03 announced yet: when it is, add it as a
+           session entry below (date, start, title, text) and its "Save your seat" link here
+           with primary: true, qr: true. */
+        engage: {
+          title: "How to engage",
+          links: [
+            { kind: "link", label: "Submit a question", url: ACADEMY_PAGE + "#community", hint: "or a topic for Session 03", primary: true, qr: true },
+            { kind: "link", label: "More info", url: "https://www.dataplusextension.com", hint: "www.dataplusextension.com" },
+            { kind: "link", label: "Data+ documentation", url: DOCS, hint: "wiki.leitart.de" },
+            { kind: "link", label: "Leitart", url: "https://www.leitart.de", hint: "www.leitart.de" },
+            { kind: "link", label: "Tutorials + Prod Videos", url: "https://www.youtube.com/@Leitart", hint: "youtube.com/@Leitart", icon: "play" },
+            { kind: "link", label: "Play with Data+", url: DEMO_HUB, hint: "demo-leitart.de.qlikcloud.com", icon: "qlik" },
+            MAIL
+          ],
+          teaser: {
+            img: "media/advent-calendar.png", width: 294, height: 198,
+            alt: "Advent calendar with 24 doors under a golden star, the last door slightly open",
+            text: "The Data+ Qlik Advent Calendar is running on LinkedIn: a new door every day until Christmas."
+          }
+        },
+
+        format: ["Every 3 weeks", "16:00 CET", "Rotating weekdays", "45 minutes", "Live on Microsoft Teams"],
+
+        audience: {
+          title: "For people who want to know why it works, not only that it works",
+          groups: [
+            { title: "Developers building planning apps", text: "You build budgets, forecasts or resource plans in Qlik and want data entry that does more than store single values." },
+            { title: "Consultants at partners", text: "You implement Data+ for customers and need the details behind the Data+ Table to design their planning logic." },
+            { title: "Anyone who asks why", text: "Things running smoothly isn't enough for you. You want to understand how they work under the hood.", highlight: true }
+          ]
+        },
+
+        /* 3 + 16 + 7 + 6 + 5 + 8 = 45 min; order as in the announcement email */
         blocks: [
           {
-            from: 0, minutes: 5, frame: true,
+            from: 0, minutes: 3, frame: true,
             title: "Welcome",
             text: "Introduction to today's topics, the people presenting them, and how to send in your questions.",
-            presenters: true
+            presenters: true,
+            missed: true,
+            format: true,
+            audience: true
           },
           {
-            from: 5, minutes: 10,
-            tag: { label: "Product news", color: "c3" },
-            title: "Data Quality extension",
-            text: "Moved here from Academy #1 (2026-11-18).",
+            from: 3, minutes: 16,
+            tag: { label: "Building planning apps", color: "c1" },
+            title: "Data+ Table in depth: the engine of your planning app",
+            chip: "Data+ Table",
+            text: "We won't cover every setting, but you'll see enough to build the logic of a real planning app.",
+            /* the three steps of the email; add a Qlik link per step (kind: "qlik", shot: …) once the demo app is known */
             figures: [
               {
-                src: "media/screenshots/data-quality-extension.webp", width: 1614, height: 711,
-                alt: "Data Quality extension on a table of one million article rows: a 90.7% quality score, rule tiles for null, empty, email, too cheap and custom checks with row counts, and per-row issue badges",
-                tag: { label: "New", color: "c3" },
-                title: "Data Quality extension",
-                text: "Define checks such as null, empty, email format, price too low or your own rule, and see the quality score, hits per column and issues per row at a glance. Shown here on 1,000,000 rows."
+                kind: "list", items: [],
+                tag: { label: "Step 1", color: "c1" },
+                title: "Make several columns work together",
+                text: "Columns of one row that depend on each other, so one entry updates the rest."
+              },
+              {
+                kind: "list", items: [],
+                tag: { label: "Step 2", color: "c1" },
+                title: "Build a sum from the detail rows",
+                text: "Totals that add up the rows below them, always in step with every entry."
+              },
+              {
+                kind: "list", items: [],
+                tag: { label: "Step 3", color: "c1" },
+                title: "Distribute a total back down",
+                text: "Enter a total and spread it back down to the details."
               }
             ]
           },
           {
-            from: 15, minutes: 10,
-            title: "Data+ Table in depth",
-            text: "A detailed look at the interactive writeback table for structured, row-based data entry in Qlik."
+            from: 19, minutes: 7,
+            tag: { label: "Product news", color: "c2" },
+            title: "What's new",
+            text: "The Cloud Admin extension is now generally available, and a first look at what's next: the Side Menu extension.",
+            figures: [
+              {
+                src: "media/screenshots/cloud-admin-console.webp", width: 1600, height: 905,
+                alt: "Data+ Cloud Admin Console, User Space Rights view: a matrix of users and Qlik Cloud spaces showing each user's roles, assigned directly or via groups",
+                tag: { label: "Now GA", color: "c1" },
+                title: "Data+ Cloud Admin",
+                text: "Generally available: manage your Qlik Cloud tenant straight from a sheet.",
+                links: [
+                  { kind: "link", label: "Open Admin Console", url: "https://demo-leitart.de.qlikcloud.com/sense/app/33d79353-0dce-4611-a35c-5ae9029bcff2/sheet/08a9cc97-6921-45d5-b3c3-90baebc963a3/state/analysis?dataplus-admin-page=me-and-my-tenant,my-tenant", hint: "demo tenant · presenter only", presenter: true }
+                ]
+              },
+              {
+                kind: "list",
+                tag: { label: "Coming soon", color: "gold" },
+                title: "Side Menu extension",
+                text: "A first look at what's next.",
+                items: []
+              }
+            ]
           },
           {
-            from: 25, minutes: 10,
-            title: "New Qlik Cloud Admin support",
-            text: "A closer look at the new Data+ Cloud Admin Console for teams running Qlik Cloud, including tenant cleanup.",
-            links: [{ kind: "link", label: "Become an early tester", url: WAITLIST, primary: true }]
+            from: 26, minutes: 6,
+            tag: { label: "Surprise", color: "c3" },
+            title: "What that object can do!",
+            chip: "Surprise: Visualize",
+            text: "Meet Visualize, a very generic object that can show real-time data. We'll show you what it can do.",
+            presenters: ["thanh-son-phan"]
           },
           {
-            from: 35, minutes: 10, frame: true,
+            from: 32, minutes: 5,
+            tag: { label: "New", color: "gold" },
+            title: "New Demo Hub",
+            text: "Our new Demo Hub is live, and we'll give you a tour.",
+            links: [
+              { kind: "link", label: "Open the Demo Hub", url: DEMO_HUB, hint: "demo-leitart.de.qlikcloud.com", icon: "qlik", primary: true }
+            ]
+          },
+          {
+            from: 37, minutes: 8, frame: true,
             title: "Q&A",
             text: "Your questions, answered live.",
-            links: [{ kind: "link", label: "Data+ documentation", url: DOCS, hint: "wiki.leitart.de" }]
+            links: [
+              { kind: "link", label: "Data+ documentation", url: DOCS, hint: "wiki.leitart.de" },
+              { kind: "link", label: "More info", url: "https://www.dataplusextension.com", hint: "www.dataplusextension.com" },
+              MAIL,
+              { kind: "link", label: "Submitted questions", url: "https://app-eu1.hubspot.com/submissions/143213669/form/0e265cc9-218e-4f62-b199-b027fff63298/submissions", hint: "HubSpot · presenter only", presenter: true }
+            ]
           }
         ]
       }

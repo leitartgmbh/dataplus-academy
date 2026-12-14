@@ -234,7 +234,7 @@
         date: "2026-12-16",
         start: "2026-12-16T16:00:00+01:00",
         url: "../2/", urlLabel: "Office Hours 02",
-        text: "How to set up a planning app, step by step – a look under the hood of Data+ Forms and Data+ Table."
+        text: "Budgets, forecasts and resource plans: a look under the hood of the Data+ Table, the engine of your planning app. Plus what's new, a surprise and a tour of the new Demo Hub."
       }
     ],
 

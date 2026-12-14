@@ -101,9 +101,12 @@ Christof Schwarz (Moderator), Ahmad Abou Ezzah (Data+ Specialist), Leon Schmidt 
 | 0:37 | 8 | Q&A | (frame) | Live questions |
 | — | — | Wrap-up (chip 6, `#next`) | — | Save the date for session 2 + "How to engage": Save your seat (HubSpot form for Office Hours 02 · 16 Dec 2026, also as QR code), dataplusextension.com, wiki.leitart.de, leitart.de, YouTube @Leitart. QR is drawn in the page with qrcode-generator 1.4.4 from cdnjs (no QR if offline; the link still works). |
 
-**Session 2 — Wed 16 Dec 2026, 16:00 CET (save the date).** Teasers: Data+ Table in depth (writeback
-table), New Qlik Cloud Admin support (Cloud Admin Console incl. tenant cleanup, early testers
-via waitlist.leitart.de), Surprise topic.
+**Session 2 — "Building planning apps", Wed 16 Dec 2026, 16:00 CET.** Branched into `2/` on
+2026-12-14 from the announcement email; root redirect now points to `2/`. Agenda (first draft,
+times assumed): Welcome 3 (incl. "Missed Office Hours 01?" via `missed: true`) · Data+ Table in
+depth 16 (three steps: columns working together, sums from detail rows, distributing a total) ·
+What's new 7 (Cloud Admin GA, Side Menu coming soon) · Surprise: Visualize 6 · New Demo Hub 5 ·
+Q&A 8. No Session 03 announced yet; the wrap-up's QR points to leitart.de's question form.
 
 Footer: "Data+ · a Leitart solution · Berlin" · dataplusextension.com
 

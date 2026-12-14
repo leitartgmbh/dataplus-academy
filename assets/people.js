@@ -11,6 +11,7 @@ window.ACADEMY_PEOPLE = {
   people: {
     "christof-schwarz": { name: "Christof Schwarz", title: "", photo: "christof-schwarz.jpg", email: "christof.schwarz@leitart.de" },
     "ahmad-abou-ezzah": { name: "Ahmad Abou Ezzah", title: "Data+ Specialist", photo: "ahmad-abou-ezzah.jpg" },
-    "leon-schmidt":     { name: "Leon Schmidt", title: "Senior Consultant", photo: "leon-schmidt.jpg" }
+    "leon-schmidt":     { name: "Leon Schmidt", title: "Senior Consultant", photo: "leon-schmidt.jpg" },
+    "thanh-son-phan":   { name: "Thanh Son Phan", title: "Data Analytics Consultant", photo: "thanh-son-phan.jpg" }
   }
 };

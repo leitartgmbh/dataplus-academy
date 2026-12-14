@@ -28,5 +28,5 @@ window.ACADEMY_EVENTS = [
       { block: 4, title: "Data+ Flow", file: "05-Data+ Flow.mp4" }
     ]
   },
-  { folder: "2", label: "Office Hours 02", title: "Building planning apps", date: "2026-12-16", status: "coming soon" }
+  { folder: "2", label: "Office Hours 02", title: "Building planning apps", date: "2026-12-16", status: "16:00 CET" }
 ];
