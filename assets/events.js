@@ -28,5 +28,6 @@ window.ACADEMY_EVENTS = [
       { block: 4, title: "Data+ Flow", file: "05-Data+ Flow.mp4" }
     ]
   },
-  { folder: "2", label: "Office Hours 02", title: "Building planning apps", date: "2026-12-16", status: "16:00 CET" }
+  { folder: "2", label: "Office Hours 02", title: "Building planning apps", date: "2026-12-16", status: "16:00 CET" },
+  { folder: "3", label: "Office Hours 03", title: "Mapping workflows in Qlik with Data+ Flow", date: "2027-01-20", status: "coming soon" }
 ];

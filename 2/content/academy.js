@@ -10,6 +10,7 @@
   var DOCS = "https://wiki.leitart.de/";
   var ACADEMY_PAGE = "https://www.leitart.de/en/data-plus-academy";
   var MAIL = { kind: "mail", label: "For more questions", url: "mailto:christof.schwarz@leitart.de", hint: "christof.schwarz@leitart.de" };
+  var SEAT_3 = "https://2d9kdh.share-eu1.hsforms.com/2e5J1_VbORoOvg_Lxhv1nbg?session=Office%20Hours%2003%20%C2%B7%2020%20Jan%202027";
   var DEMO_HUB = "https://demo-leitart.de.qlikcloud.com/sense/app/33f1e11d-9202-42b8-9b13-da3cd2c39f4d/sheet/eYjMVK/state/analysis";
 
   window.ACADEMY = {
@@ -40,13 +41,13 @@
           "thanh-son-phan"
         ],
 
-        /* wrap-up view (last chip). No Session 03 announced yet: when it is, add it as a
-           session entry below (date, start, title, text) and its "Save your seat" link here
-           with primary: true, qr: true. */
+        /* wrap-up view (last chip): "Save the date" for Session 03 (session entry below) and
+           its "Save your seat" link (as on leitart.de, checked 2026-12-15), QR code next to the headline */
         engage: {
           title: "How to engage",
           links: [
-            { kind: "link", label: "Submit a question", url: ACADEMY_PAGE + "#community", hint: "or a topic for Session 03", primary: true, qr: true },
+            { kind: "link", label: "Save your seat", url: SEAT_3, hint: "Session 03 · 20 Jan 2027", primary: true, qr: true },
+            { kind: "link", label: "Submit a question", url: ACADEMY_PAGE + "#community", hint: "or a topic for a future session" },
             { kind: "link", label: "More info", url: "https://www.dataplusextension.com", hint: "www.dataplusextension.com" },
             { kind: "link", label: "Data+ documentation", url: DOCS, hint: "wiki.leitart.de" },
             { kind: "link", label: "Leitart", url: "https://www.leitart.de", hint: "www.leitart.de" },
@@ -132,7 +133,10 @@
                 tag: { label: "Coming soon", color: "gold" },
                 title: "Side Menu extension",
                 text: "A first look at what's next.",
-                items: []
+                links: [
+                  { kind: "link", label: "Open Side Menu demo", url: "http://localhost:4848/sense/app/Test.qvf/sheet/UPukmj/state/edit/language/en/options/developer", hint: "Qlik Sense Desktop · presenter only", presenter: true },
+                  { kind: "link", label: "Sliding the sheet viewport", url: "https://claude.ai/artifact/EAutcbmn4Lqdid4wPkhNg3", hint: "claude.ai · presenter only", presenter: true }
+                ]
               }
             ]
           },
@@ -173,6 +177,19 @@
             ]
           }
         ]
+      },
+
+      {
+        /* as announced on https://www.leitart.de/en/data-plus-academy (checked 2026-12-15) */
+        id: "2027-01",
+        eyebrow: "Session 03",
+        title: "Mapping workflows in Qlik with",
+        titleAccent: "Data+ Flow",
+        date: "2027-01-20",
+        start: "2027-01-20T16:00:00+01:00",
+        duration: 45,
+        url: "../3/", urlLabel: "Office Hours 03",
+        text: "How do you bring workflows, tasks and approvals to where your data already lives: Qlik? We show how to map processes with Data+ Flow, and make it concrete with an example: scanning visitors and following them up as leads with the Lead App."
       }
     ],
 

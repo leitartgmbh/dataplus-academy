@@ -174,15 +174,17 @@
           (it.title ? "<b>" + esc(it.title) + "</b>" : "") + '<span class="txt">' + esc(it.text) + '</span><span class="cp">Copy</span></button></li>';
       }).join("") + "</ol></div>";
   }
-  function listCardHtml(f) {
+  // text card: tag, title, text, optional list and links (presenter-only links stay hidden for visitors)
+  function listCardHtml(f, blockIndex, block) {
     return '<figure class="feature wip">' + tagHtml(f.tag) + (f.title ? "<h4>" + esc(f.title) + "</h4>" : "") +
       (f.text ? "<p>" + esc(f.text) + "</p>" : "") +
-      '<ul class="wip-list">' + (f.items || []).map(function (it) {
+      ((f.items || []).length ? '<ul class="wip-list">' + f.items.map(function (it) {
         return "<li><b>" + esc(it.title) + "</b>" + (it.text ? "<span>" + esc(it.text) + "</span>" : "") + "</li>";
-      }).join("") + "</ul></figure>";
+      }).join("") + "</ul>" : "") +
+      linksHtml(f.links, blockIndex, block, "card-links") + "</figure>";
   }
   function figureHtml(f, blockIndex, block) {
-    if (f.kind === "list") return listCardHtml(f);
+    if (f.kind === "list") return listCardHtml(f, blockIndex, block);
     // the tag sits on the screenshot (top left), not in the caption
     return '<figure class="feature">' + tagHtml(f.tag) +
       '<button type="button" class="zoom" aria-label="Enlarge screenshot: ' + esc(f.title || f.alt) + '">' +

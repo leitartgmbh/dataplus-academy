@@ -262,6 +262,7 @@ kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid var(--li
 .bv-body.figs .feature.wip, .feature.wip { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 22px 24px; background: transparent; border: 1px dashed var(--gold); }
 .feature.wip .tag { align-self: flex-start; margin-bottom: 4px; }
 .feature.wip h4 { font-size: 20px; color: var(--gold); }
+.feature.wip .card-links { margin-top: 14px; }
 .wip-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
 .wip-list li { display: grid; grid-template-columns: 12px minmax(0, 1fr); column-gap: 12px; align-items: baseline; }
 .wip-list li::before { content: ""; width: 10px; height: 10px; border-radius: 6px 0 6px 2px; background: var(--gold); opacity: .8; grid-row: span 2; transform: translateY(1px); }

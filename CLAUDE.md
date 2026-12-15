@@ -72,7 +72,9 @@ assets/                 shared by all events
   academy.js            rendering, views, viewer, keyboard, timing, theme
   content/academy.js    sessions, blocks, links  ← the file to edit
   media/screenshots/    images used by this event's blocks
-2/                      Data+ Academy #2 · 16 Dec 2026 · "Coming soon…" placeholder
+2/                      Data+ Academy #2 · 16 Dec 2026 · "Building planning apps" (branched 2026-12-14)
+3/                      Data+ Academy #3 · 20 Jan 2027 · "Mapping workflows in Qlik with Data+ Flow",
+                        "Coming soon…" placeholder (branch from 2/ like 2/ was from 1/)
 reference/              webinar-2026-11.html (source content + look, not part of the portal)
 ```
 
