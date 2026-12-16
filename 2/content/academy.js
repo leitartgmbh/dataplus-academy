@@ -90,6 +90,8 @@
             title: "Data+ Table in depth: the engine of your planning app",
             chip: "Data+ Table",
             text: "We won't cover every setting, but you'll see enough to build the logic of a real planning app.",
+            /* Claude supports all three steps, so the logo sits under the description, not on one step */
+            logo: { src: "../assets/logos/claude-symbol.svg", alt: "", label: "Claude helps you in all three steps" },
             /* the three steps of the email; add a Qlik link per step (kind: "qlik", shot: …) once the demo app is known */
             figures: [
               {
@@ -108,8 +110,7 @@
                 kind: "list", items: [],
                 tag: { label: "Step 3", color: "c1" },
                 title: "Distribute a total into detail columns",
-                text: "Enter a total and spread it across the detail columns. Let Claude help you.",
-                logo: { src: "../assets/logos/claude-symbol.svg", alt: "", label: "with Claude" }
+                text: "Enter a total and spread it across the detail columns."
               }
             ]
           },

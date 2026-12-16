@@ -174,6 +174,11 @@
           (it.title ? "<b>" + esc(it.title) + "</b>" : "") + '<span class="txt">' + esc(it.text) + '</span><span class="cp">Copy</span></button></li>';
       }).join("") + "</ol></div>";
   }
+  // small logo with label ({ src, alt, label }), on a text card or under a block's description
+  function logoHtml(l) {
+    return l ? '<div class="card-logo"><img src="' + esc(l.src) + '" alt="' + esc(l.alt || "") + '" width="28" height="28">' +
+      (l.label ? "<span>" + esc(l.label) + "</span>" : "") + "</div>" : "";
+  }
   // text card: tag, title, text, optional list, logo ({ src, alt, label }) and links (presenter-only links stay hidden for visitors)
   function listCardHtml(f, blockIndex, block) {
     return '<figure class="feature wip">' + tagHtml(f.tag) + (f.title ? "<h4>" + esc(f.title) + "</h4>" : "") +
@@ -181,8 +186,7 @@
       ((f.items || []).length ? '<ul class="wip-list">' + f.items.map(function (it) {
         return "<li><b>" + esc(it.title) + "</b>" + (it.text ? "<span>" + esc(it.text) + "</span>" : "") + "</li>";
       }).join("") + "</ul>" : "") +
-      (f.logo ? '<div class="card-logo"><img src="' + esc(f.logo.src) + '" alt="' + esc(f.logo.alt || "") + '" width="28" height="28">' +
-        (f.logo.label ? "<span>" + esc(f.logo.label) + "</span>" : "") + "</div>" : "") +
+      logoHtml(f.logo) +
       linksHtml(f.links, blockIndex, block, "card-links") + "</figure>";
   }
   function figureHtml(f, blockIndex, block) {
@@ -313,7 +317,7 @@
       '<div class="bv-head"><div class="bv-time">' + offset(b.from) + "<small>" + b.minutes + " min</small>" + clock +
       '<span class="now-badge" data-now="' + i + '" hidden>Now</span></div>' +
       '<div class="bv-text">' + tagHtml(b.tag) + "<h2>" + esc(b.title) + "</h2>" +
-      (b.text ? "<p>" + esc(b.text) + "</p>" : "") +
+      (b.text ? "<p>" + esc(b.text) + "</p>" : "") + logoHtml(b.logo) +
       (b.who ? '<div class="who">' + esc(b.who) + "</div>" : "") +
       (b.facts && b.facts.length ? '<ul class="bfacts" aria-label="Format">' + b.facts.map(function (f) { return "<li>" + esc(f) + "</li>"; }).join("") + "</ul>" : "") +
       headLinks + "</div></div>" +
