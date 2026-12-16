@@ -174,13 +174,15 @@
           (it.title ? "<b>" + esc(it.title) + "</b>" : "") + '<span class="txt">' + esc(it.text) + '</span><span class="cp">Copy</span></button></li>';
       }).join("") + "</ol></div>";
   }
-  // text card: tag, title, text, optional list and links (presenter-only links stay hidden for visitors)
+  // text card: tag, title, text, optional list, logo ({ src, alt, label }) and links (presenter-only links stay hidden for visitors)
   function listCardHtml(f, blockIndex, block) {
     return '<figure class="feature wip">' + tagHtml(f.tag) + (f.title ? "<h4>" + esc(f.title) + "</h4>" : "") +
       (f.text ? "<p>" + esc(f.text) + "</p>" : "") +
       ((f.items || []).length ? '<ul class="wip-list">' + f.items.map(function (it) {
         return "<li><b>" + esc(it.title) + "</b>" + (it.text ? "<span>" + esc(it.text) + "</span>" : "") + "</li>";
       }).join("") + "</ul>" : "") +
+      (f.logo ? '<div class="card-logo"><img src="' + esc(f.logo.src) + '" alt="' + esc(f.logo.alt || "") + '" width="28" height="28">' +
+        (f.logo.label ? "<span>" + esc(f.logo.label) + "</span>" : "") + "</div>" : "") +
       linksHtml(f.links, blockIndex, block, "card-links") + "</figure>";
   }
   function figureHtml(f, blockIndex, block) {

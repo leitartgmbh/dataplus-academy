@@ -73,7 +73,7 @@
           ]
         },
 
-        /* 3 + 16 + 7 + 6 + 5 + 8 = 45 min; order as in the announcement email */
+        /* 3 + 16 + 10 + 6 + 5 + 5 = 45 min; order as in the announcement email */
         blocks: [
           {
             from: 0, minutes: 3, frame: true,
@@ -101,19 +101,20 @@
               {
                 kind: "list", items: [],
                 tag: { label: "Step 2", color: "c1" },
-                title: "Build a sum from the detail rows",
-                text: "Totals that add up the rows below them, always in step with every entry."
+                title: "Build a sum of detail columns",
+                text: "Several detail columns add up into one total column, and Rules put the logic in place."
               },
               {
                 kind: "list", items: [],
                 tag: { label: "Step 3", color: "c1" },
-                title: "Distribute a total back down",
-                text: "Enter a total and spread it back down to the details."
+                title: "Distribute a total into detail columns",
+                text: "Enter a total and spread it across the detail columns. Let Claude help you.",
+                logo: { src: "../assets/logos/claude-symbol.svg", alt: "", label: "with Claude" }
               }
             ]
           },
           {
-            from: 19, minutes: 7,
+            from: 19, minutes: 10,
             tag: { label: "Product news", color: "c2" },
             title: "What's new",
             text: "The Cloud Admin extension is now generally available, and a first look at what's next: the Side Menu extension.",
@@ -129,10 +130,11 @@
                 ]
               },
               {
-                kind: "list",
+                src: "media/screenshots/side-menu.webp", width: 1916, height: 915,
+                alt: "Qlik sheet in edit mode with the Side Menu extension: a Collapse panel button above the filter panel on the left, and the Side Menu properties on the right with display, button texts, Reset sheet shift, slide animation and background color",
                 tag: { label: "Coming soon", color: "gold" },
                 title: "Side Menu extension",
-                text: "A first look at what's next.",
+                text: "A first look at what's next: collapse a side panel and the sheet slides over to use the space.",
                 links: [
                   { kind: "link", label: "Open Side Menu demo", url: "http://localhost:4848/sense/app/Test.qvf/sheet/UPukmj/state/edit/language/en/options/developer", hint: "Qlik Sense Desktop · presenter only", presenter: true },
                   { kind: "link", label: "Sliding the sheet viewport", url: "https://claude.ai/artifact/EAutcbmn4Lqdid4wPkhNg3", hint: "claude.ai · presenter only", presenter: true }
@@ -141,7 +143,7 @@
             ]
           },
           {
-            from: 26, minutes: 6,
+            from: 29, minutes: 6,
             tag: { label: "Surprise", color: "c3" },
             title: "What that object can do!",
             chip: "Surprise: Visualize",
@@ -157,7 +159,7 @@
             ]
           },
           {
-            from: 32, minutes: 5,
+            from: 35, minutes: 5,
             tag: { label: "New", color: "gold" },
             title: "New Demo Hub",
             text: "Our new Demo Hub is live, and we'll give you a tour.",
@@ -166,7 +168,7 @@
             ]
           },
           {
-            from: 37, minutes: 8, frame: true,
+            from: 40, minutes: 5, frame: true,
             title: "Q&A",
             text: "Your questions, answered live.",
             links: [

@@ -107,8 +107,9 @@ Christof Schwarz (Moderator), Ahmad Abou Ezzah (Data+ Specialist), Leon Schmidt 
 2026-12-14 from the announcement email; root redirect now points to `2/`. Agenda (first draft,
 times assumed): Welcome 3 (incl. "Missed Office Hours 01?" via `missed: true`) · Data+ Table in
 depth 16 (three steps: columns working together, sums from detail rows, distributing a total) ·
-What's new 7 (Cloud Admin GA, Side Menu coming soon) · Surprise: Visualize 6 · New Demo Hub 5 ·
-Q&A 8. No Session 03 announced yet; the wrap-up's QR points to leitart.de's question form.
+What's new 10 (Cloud Admin GA, Side Menu coming soon) · Surprise: Visualize 6 · New Demo Hub 5 ·
+Q&A 5 (2026-12-15: What's new +3, Q&A −3). The wrap-up shows "Save the date" for Session 03
+(20 Jan 2027) with its "Save your seat" form and QR; `3/` is its "Coming soon" page.
 
 Footer: "Data+ · a Leitart solution · Berlin" · dataplusextension.com
 
