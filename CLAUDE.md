@@ -106,9 +106,9 @@ Christof Schwarz (Moderator), Ahmad Abou Ezzah (Data+ Specialist), Leon Schmidt 
 **Session 2 — "Building planning apps", Wed 16 Dec 2026, 16:00 CET.** Branched into `2/` on
 2026-12-14 from the announcement email; root redirect now points to `2/`. Agenda (first draft,
 times assumed): Welcome 3 (incl. "Missed Office Hours 01?" via `missed: true`) · Data+ Table in
-depth 16 (three steps: columns working together, sums from detail rows, distributing a total) ·
-What's new 10 (Cloud Admin GA, Side Menu coming soon) · Surprise: Visualize 6 · New Demo Hub 5 ·
-Q&A 5 (2026-12-15: What's new +3, Q&A −3). The wrap-up shows "Save the date" for Session 03
+depth 17 (three steps: columns working together, sums from detail rows, distributing a total) ·
+What's new 10 (Cloud Admin GA, Side Menu coming soon) · Surprise: Visualize 6 · New Demo Hub 4 ·
+Q&A 5 (2026-12-15: What's new +3, Q&A −3; 2026-12-16: Data+ Table +1, Demo Hub −1). The wrap-up shows "Save the date" for Session 03
 (20 Jan 2027) with its "Save your seat" form and QR; `3/` is its "Coming soon" page.
 
 Footer: "Data+ · a Leitart solution · Berlin" · dataplusextension.com

@@ -85,7 +85,7 @@
             audience: true
           },
           {
-            from: 3, minutes: 16,
+            from: 3, minutes: 17,
             tag: { label: "Building planning apps", color: "c1" },
             title: "Data+ Table in depth: the engine of your planning app",
             chip: "Data+ Table",
@@ -115,7 +115,7 @@
             ]
           },
           {
-            from: 19, minutes: 10,
+            from: 20, minutes: 10,
             tag: { label: "Product news", color: "c2" },
             title: "What's new",
             text: "The Cloud Admin extension is now generally available, and a first look at what's next: the Side Menu extension.",
@@ -144,7 +144,7 @@
             ]
           },
           {
-            from: 29, minutes: 6,
+            from: 30, minutes: 6,
             tag: { label: "Surprise", color: "c3" },
             title: "What that object can do!",
             chip: "Surprise: Visualize",
@@ -160,7 +160,7 @@
             ]
           },
           {
-            from: 35, minutes: 5,
+            from: 36, minutes: 4,
             tag: { label: "New", color: "gold" },
             title: "New Demo Hub",
             text: "Our new Demo Hub is live, and we'll give you a tour.",
