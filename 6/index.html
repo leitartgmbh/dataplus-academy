@@ -14,7 +14,7 @@
   <script>
     try { var t = localStorage.getItem("academy-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
   </script>
-  <!-- Placeholder (planned date, not announced yet) until edition 6 is branched from ../5/ (copy index.html, academy.css, academy.js; write content/academy.js). -->
+  <!-- Placeholder (planned date, not announced yet; add seat in ../assets/events.js once the form exists) until edition 6 is branched from ../5/ (copy index.html, academy.css, academy.js; write content/academy.js). -->
   <style>
     @font-face { font-family: "Montserrat"; font-weight: 400; font-display: swap; src: url("../assets/fonts/montserrat-400.woff2") format("woff2"); }
     @font-face { font-family: "Montserrat"; font-weight: 600; font-display: swap; src: url("../assets/fonts/montserrat-600.woff2") format("woff2"); }
@@ -115,6 +115,11 @@
             <div class="rec-list" id="recList"></div>
           </section>
         </div>
+        <!-- "Save your seat" + QR code: filled from ../assets/events.js (seat) once the registration form exists -->
+        <div class="qr-stack" id="seatBox" hidden>
+          <a class="qr" id="qr" href="#" target="_blank" rel="noopener" aria-label="Save your seat (QR code)" hidden><span id="qrSvg"></span></a>
+          <a class="seat" id="seat" href="#" target="_blank" rel="noopener">Save your seat <small id="seatHint"></small></a>
+        </div>
       </div>
     </main>
 
@@ -133,7 +138,18 @@
       function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
       var play = '<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z"/></svg></span>';
       document.getElementById("recsTitle").textContent = "Missed " + last.label + "? Watch the recordings";
-      // one entry point (public folder share link); videos with an own url get their own button
+      // one entry point (public folder share link); videos with an own url get their own button.
+      // Chapters of one video (at: "03:48") share one button for the full video (recordingsUrl);
+      // the chapter links are on that event's own page.
+      var chapters = last.recordings.filter(function (r) { return r.at; });
+      if (chapters.length && last.recordingsUrl) {
+        var yt = /youtu\.?be\b/.test(last.recordingsUrl);
+        document.getElementById("recsTitle").textContent = "Missed " + last.label + "? Watch the recording";
+        document.getElementById("recList").innerHTML = '<a class="rec" href="' + esc(last.recordingsUrl) + '" target="_blank" rel="noopener">' + play +
+          "<span><b>" + esc(last.label) + " · full video</b><small>" + chapters.length + " chapters" + (yt ? " on YouTube" : "") + "</small></span></a>";
+        document.getElementById("recs").hidden = false;
+        return;
+      }
       var own = last.recordings.filter(function (r) { return r.url; });
       var inFolder = last.recordings.filter(function (r) { return !r.url; });
       var html = own.map(function (r) {
@@ -148,6 +164,28 @@
       if (!html) return;
       document.getElementById("recList").innerHTML = html;
       document.getElementById("recs").hidden = false;
+    })();
+    // "Save your seat": registration link of this event (seat in ../assets/events.js), with a QR code
+    // (qrcode-generator from cdnjs, loaded only when there is a link; no QR if it does not load)
+    (function () {
+      var ev = (window.ACADEMY_EVENTS || []).filter(function (e) { return e.folder === "6"; })[0];
+      if (!ev || !ev.seat) return;
+      var d = new Date(ev.date + "T12:00:00Z");
+      document.getElementById("seat").href = document.getElementById("qr").href = ev.seat;
+      document.getElementById("seatHint").textContent = ev.label + " · " + d.getUTCDate() + " " +
+        ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][d.getUTCMonth()] + " " + d.getUTCFullYear();
+      document.getElementById("seatBox").hidden = false;
+      var js = document.createElement("script");
+      js.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+      js.onload = function () {
+        if (typeof window.qrcode !== "function") return;
+        var q = window.qrcode(0, "M"); q.addData(ev.seat); q.make();
+        var n = q.getModuleCount(), p = "";
+        for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (q.isDark(r, c)) p += "M" + c + " " + r + "h1v1h-1z";
+        document.getElementById("qrSvg").innerHTML = '<svg viewBox="-2 -2 ' + (n + 4) + " " + (n + 4) + '" shape-rendering="crispEdges" aria-hidden="true"><rect x="-2" y="-2" width="' + (n + 4) + '" height="' + (n + 4) + '" fill="#fff"/><path d="' + p + '" fill="#000"/></svg>';
+        document.getElementById("qr").hidden = false;
+      };
+      document.head.appendChild(js);
     })();
   </script>
   <script>

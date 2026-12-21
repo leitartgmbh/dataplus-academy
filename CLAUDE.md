@@ -56,7 +56,10 @@ previous folder. Things shared by all events live in `assets/` at the root.
 index.html              series root: forwards to the current edition (change "1/" when #2 goes live)
 assets/                 shared by all events
   people.js             presenter registry: id → name, job title, photo
-  events.js             list of event folders (label, title, date, status) for the header dropdown,
+  events.js             list of event folders (label, title, date, status) for the header dropdown;
+                        upcoming events also have `start` (ISO with offset) and, once it exists, `seat`
+                        (registration link). The wrap-up view lists the next 3 dates after the
+                        save-the-date session as "Also coming up" chips (`engage.comingUp` = how many, 0 = none),
                         plus `recordings` per past event ({ block, title, url }): play buttons on
                         that event's overview/block views and "Missed it?" links on the next event's page
                         (since 2026-11-26; videos in Christof's OneDrive videos_dataplus_academy/).
@@ -81,7 +84,9 @@ assets/                 shared by all events
 4/ … 8/                 planned (2026-12-18, topics open, not announced): #4 Mon 15 Feb, #5 Tue 9 Mar,
                         #6 Wed 7 Apr, #7 Thu 29 Apr, #8 Thu 20 May 2027, all 16:00 (CET, CEST from #6).
                         About every 3 weeks, never on a public holiday, 4 weeks over Easter.
-                        "Coming soon…" placeholders without registration/QR (add a seat link when announced)
+                        Schedule confirmed as preliminary on 2026-12-21. "Coming soon…" placeholders; each shows
+                        "Save your seat" + QR as soon as its `seat` is set in `assets/events.js` (leitart.de uses
+                        one HubSpot form per session, so the link only exists once that form is created)
 reference/              webinar-2026-11.html (source content + look, not part of the portal)
 ```
 

@@ -376,8 +376,25 @@
                  : '<div class="engage-teaser">' + inner + "</div>";
   }
 
+  // "Also coming up": the next dates after the save-the-date session (or after this one), from
+  // ../assets/events.js; each chip opens that event's page. engage.comingUp sets how many (default 3, 0 = none)
+  function comingUpHtml(s) {
+    var n = S.engage && S.engage.comingUp != null ? S.engage.comingUp : 3;
+    var after = s ? s.date : thisEvent().date;
+    if (!n || !after) return "";
+    var list = (window.ACADEMY_EVENTS || []).filter(function (e) { return e.date > after && e.folder !== currentFolder(); })
+      .sort(function (a, b) { return a.date < b.date ? -1 : 1; }).slice(0, n);
+    if (!list.length) return "";
+    return '<div class="nx-coming"><div class="eyebrow">' + (s ? "Also coming up" : "Next dates") + '</div><div class="nx-dates">' +
+      list.map(function (e) {
+        var t = e.start ? fmtClock(Date.parse(e.start), true) : "";
+        return '<a class="nx-date" href="../' + esc(e.folder) + '/" title="' + esc(e.label + (e.title ? " · " + e.title : "")) + '">' +
+          "<b>" + esc(fmt({ weekday: "short", day: "numeric", month: "short" }, dayOf(e))) + "</b><small>" + esc(e.label + (t ? " · " + t : "")) + "</small></a>";
+      }).join("") + "</div></div>";
+  }
+
   function nextHtml(s) {
-    if (!s) return '<div class="nx only-engage">' + engageHtml(true) + "</div>";
+    if (!s) return '<div class="nx only-engage">' + comingUpHtml(null) + engageHtml(true) + "</div>";
     var hasAgenda = s.blocks && s.blocks.length;
     var hasTeasers = !!(s.teasers && s.teasers.length);
     // without teasers the QR code moves up: right-aligned, level with the headline
@@ -386,7 +403,9 @@
       '<div class="eyebrow">Save the date' + (s.eyebrow ? " · " + esc(s.eyebrow) : "") + "</div><h2>" + esc(fullTitle(s)) + "</h2>" +
       '<div class="date">' + esc(fmtLongDate(s)) + (s.start ? " · " + esc(fmtClock(Date.parse(s.start), true)) : "") + "</div>" +
       (s.text || s.lead ? "<p>" + esc(s.text || s.lead) + "</p>" : "") +
-      (hasAgenda ? '<p><a href="#' + esc(s.id) + '">See the agenda</a></p>' : s.url ? '<p><a href="' + esc(s.url) + '">' + esc(s.urlLabel || "Event page") + "</a></p>" : "") +
+      // the event's page link and "Also coming up" share one row (no extra height in the one-screen layout)
+      '<div class="nx-more">' + (hasAgenda ? '<p><a href="#' + esc(s.id) + '">See the agenda</a></p>' : s.url ? '<p><a href="' + esc(s.url) + '">' + esc(s.urlLabel || "Event page") + "</a></p>" : "") +
+      comingUpHtml(s) + "</div>" +
       (S.engage && S.engage.contact ? '<div class="links nx-contact">' + linkHtml(S.engage.contact, -1, {}) + "</div>" : "") + "</div>" +
       (hasTeasers ? '<div class="teasers">' + s.teasers.map(function (t) {
         return '<div class="teaser' + (t.surprise ? " surprise" : "") + '"><h3>' + esc(t.title) + "</h3><p>" + esc(t.text) +
