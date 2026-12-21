@@ -129,7 +129,14 @@
       return Object.assign({}, r, { url: r.url || ev.recordingsUrl, inFolder: !r.url });
     }).filter(function (r) { return r.url; });
   }
-  function recTitle(r) { return r.inFolder && r.file ? "Opens the recordings folder: " + r.file : "Watch the recording" + (r.title ? ": " + r.title : ""); }
+  function recTitle(r) {
+    return r.inFolder && r.file ? "Opens the recordings folder: " + r.file :
+      r.at ? "Watch from " + r.at + (r.title ? ": " + r.title : "") : "Watch the recording" + (r.title ? ": " + r.title : "");
+  }
+  // an event's recordings are chapters of one video (events.js: at), recordingsUrl is the full video
+  function chaptered(ev) { return (ev.recordings || []).some(function (r) { return r.at; }); }
+  // "8 videos", or "8 chapters"
+  function recNoun(ev, n) { return n + " " + (chaptered(ev) ? "chapter" : "video") + (n === 1 ? "" : "s"); }
   function recordingCount() {
     return S.blocks.reduce(function (n, b, i) { return n + recordingsFor(i).length; }, 0);
   }
@@ -139,7 +146,11 @@
       // "New in the kitchen: Hello Data+" → "Hello Data+" (the block title is the heading right above)
       var short = r.title && r.title.indexOf(prefix) === 0 ? r.title.slice(prefix.length) : r.title;
       // in the folder: the hint names the file to click there
-      var hint = r.inFolder && r.file ? "Video " + r.file.replace(/\.[a-z0-9]+$/i, "") : list.length > 1 ? "Recording" : r.title ? r.title + " · recording" : "Recording";
+      // a chapter of one long video: where it starts ("YouTube · 03:48")
+      var at = r.at ? (/youtu\.?be\b/.test(r.url) ? "YouTube" : "Video") + " · " + r.at : "";
+      var hint = r.inFolder && r.file ? "Video " + r.file.replace(/\.[a-z0-9]+$/i, "") :
+        at ? (list.length > 1 || !r.title ? at : r.title + " · " + at) :
+        list.length > 1 ? "Recording" : r.title ? r.title + " · recording" : "Recording";
       return { kind: "recording", label: list.length > 1 ? short : "Watch the recording", url: r.url, hint: hint, primary: true };
     });
   }
@@ -151,9 +162,8 @@
       return e.folder !== currentFolder() && (e.recordings || []).length && e.recordingsUrl && (!here.date || e.date < here.date);
     }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
     if (!last) return [];
-    var n = last.recordings.length;
     return [{ kind: "recording", label: "Missed " + last.label + "?", url: last.recordingsUrl,
-      hint: "Watch the recordings · " + n + (n === 1 ? " video" : " videos") }];
+      hint: "Watch the recordings · " + recNoun(last, last.recordings.length) }];
   }
   function isPast() { return !!S && endOf(S) < Date.now(); }
 
@@ -238,7 +248,7 @@
       var r = recordingsFor(i);
       var play = !recs ? "" : !r.length ? '<span class="ov-rec none" aria-hidden="true"></span>' :
         r.length === 1 ? '<a class="ov-rec" href="' + esc(r[0].url) + '" target="_blank" rel="noopener" title="' + esc(recTitle(r[0])) + '">' + ICON.play + "<span>Watch</span></a>" :
-        '<button type="button" class="ov-rec" data-view="' + (i + 1) + '" title="' + r.length + ' recordings">' + ICON.play + "<span>" + r.length + " videos</span></button>";
+        '<button type="button" class="ov-rec" data-view="' + (i + 1) + '" title="' + r.length + ' recordings">' + ICON.play + "<span>" + recNoun(thisEvent(), r.length) + "</span></button>";
       return "<li>" + '<button type="button" class="ov-row' + (b.frame ? " frame" : "") + '" data-view="' + (i + 1) + '" style="--bc:' + colorVar(blockColor(b)) + '">' +
         '<span class="tm">' + offset(b.from) + "<small>" + b.minutes + " min</small></span>" +
         '<span class="ti">' + (b.tag ? "<small>" + esc(b.tag.label) + "</small>" : "") + esc(b.title) + "</span>" +
@@ -516,8 +526,8 @@
         setCount("Status", '<a href="' + esc(S.recording) + '" target="_blank" rel="noopener">Watch the recording</a>', true);
         pillText.textContent = "Recording available" + nextTxt;
       } else if (recs) {
-        var folder = thisEvent().recordingsUrl, n = recs + (recs === 1 ? " video" : " videos");
-        if (folder) setCount("Recordings", '<a href="' + esc(folder) + '" target="_blank" rel="noopener" title="Opens the recordings folder">' + n + "</a>", true);
+        var ev = thisEvent(), folder = ev.recordingsUrl, n = recNoun(ev, recs);
+        if (folder) setCount("Recordings", '<a href="' + esc(folder) + '" target="_blank" rel="noopener" title="' + (chaptered(ev) ? "Opens the full video" : "Opens the recordings folder") + '">' + n + "</a>", true);
         else setCount("Recordings", n);
         pillText.textContent = "Recordings available" + nextTxt;
       } else {

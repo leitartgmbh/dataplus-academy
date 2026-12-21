@@ -29,6 +29,8 @@
         title: "Building planning",
         titleAccent: "apps",
         lead: "Budgets, forecasts and resource plans: planning apps in Qlik need data entry that does more than store single values. This time we look under the hood at the piece that makes this possible, the Data+ Table.",
+        /* after the session (2026-12-21: recording on YouTube, chapters per block in ../assets/events.js) */
+        leadAfter: "On 16 December we looked under the hood of the Data+ Table and built a planning table with Claude Code, then showed what's new: Cloud Admin, the Visualize object and a first look at the Side Menu. Missed it? Watch the recording, chapter by chapter.",
         date: "2026-12-16",
         start: "2026-12-16T16:00:00+01:00",
         duration: 45,

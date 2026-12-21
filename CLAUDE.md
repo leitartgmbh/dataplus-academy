@@ -63,6 +63,9 @@ assets/                 shared by all events
                         Public entry point = `recordingsUrl`, the folder's "Anyone" share link;
                         every Watch button opens it and names the file. Plain file paths give
                         visitors 403 (they only work after the folder link was opened).
+                        From #2 on (2026-12-21): one YouTube video with chapters; `recordingsUrl`
+                        = the full video, each recording has `url` (…&t=<s>s) and `at` ("03:48"),
+                        shown as "YouTube · 03:48"; the next event's page shows one full-video button.
   people/               presenter photos, <id>.jpg (square; missing → initials)
   logos/                logo-weiss.png (dark bg), logo-grau.png (light bg)
   fonts/                Montserrat 400/600/700 woff2
@@ -75,6 +78,10 @@ assets/                 shared by all events
 2/                      Data+ Academy #2 · 16 Dec 2026 · "Building planning apps" (branched 2026-12-14)
 3/                      Data+ Academy #3 · 20 Jan 2027 · "Mapping workflows in Qlik with Data+ Flow",
                         "Coming soon…" placeholder (branch from 2/ like 2/ was from 1/)
+4/ … 8/                 planned (2026-12-18, topics open, not announced): #4 Mon 15 Feb, #5 Tue 9 Mar,
+                        #6 Wed 7 Apr, #7 Thu 29 Apr, #8 Thu 20 May 2027, all 16:00 (CET, CEST from #6).
+                        About every 3 weeks, never on a public holiday, 4 weeks over Easter.
+                        "Coming soon…" placeholders without registration/QR (add a seat link when announced)
 reference/              webinar-2026-11.html (source content + look, not part of the portal)
 ```
 
@@ -110,6 +117,9 @@ depth 17 (three steps: columns working together, sums from detail rows, distribu
 What's new 10 (Cloud Admin GA, Side Menu coming soon) · Surprise: Visualize 6 · New Demo Hub 4 ·
 Q&A 5 (2026-12-15: What's new +3, Q&A −3; 2026-12-16: Data+ Table +1, Demo Hub −1). The wrap-up shows "Save the date" for Session 03
 (20 Jan 2027) with its "Save your seat" form and QR; `3/` is its "Coming soon" page.
+Recording (2026-12-21): YouTube https://www.youtube.com/watch?v=9dMCYuqhtI8, 8 chapters in
+`assets/events.js`; both question chapters sit in the Q&A block, "Next session and demo tenant"
+in New Demo Hub, the Side Menu chapter in What's new.
 
 Footer: "Data+ · a Leitart solution · Berlin" · dataplusextension.com
 
