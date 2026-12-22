@@ -27,14 +27,34 @@
   var TABLE = "academy_polls";
   var TOKEN_KEY = "Q2px4aY7OGhHpaITYnbzApp6JBPSv-jwPZXFSxxXWoc";
 
-  // Question bank: a session's QR link names one of these (?q=<id>), so a question can be reused.
+  // Question bank: a session's QR link names one entry (?q=<id>), so polls can be reused.
+  // An entry is one question, or a series (steps) answered one after the other on the phone.
+  // Step types:
+  //   location  country list (preselected from the phone's language) + optional city → "AT · Vienna"
+  //   rating    buttons min…max (default 1–5), labels = [low end, high end] → "4"
+  //   choice    one of options → the option text
+  //   text      short open answer (max, default 280 characters) → the text
+  //   optional: true  the step can be skipped
+  // Stored per step: question = <id> for a single question, <id>.<step id> in a series.
   var QUESTIONS = {
     location: {
-      type: "location",
       title: "Where are you joining from?",
-      lead: "Pick your country. Add your city if you like."
+      lead: "Pick your country. Add your city if you like.",
+      steps: [{ id: "", type: "location" }]
+    },
+    feedback: {
+      title: "Your feedback",
+      lead: "Three quick questions, about 30 seconds.",
+      steps: [
+        { id: "rating", type: "rating", title: "How useful was today's session?", labels: ["Not useful", "Very useful"] },
+        { id: "topic", type: "choice", title: "What should the next session cover?",
+          options: ["Planning", "Data+ Flow", "Data+ Table", "Admin & governance", "Something else"] },
+        { id: "comment", type: "text", title: "Anything else you want to tell us?", optional: true, max: 280 }
+      ]
     }
   };
+  // question value stored in the table for one step
+  function stepQuestion(qid, step) { return step.id ? qid + "." + step.id : qid; }
 
   // ISO 3166-1 alpha-2 (plus XK); names come from Intl.DisplayNames in English.
   var COUNTRY_CODES = ("AD AE AF AG AI AL AM AO AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ " +
@@ -169,9 +189,10 @@
     });
   }
 
+  // question: one value, or a list (all steps of a series)
   function results(apiKey, session, question) {
     return api("POST", "/search", apiKey, {
-      filter: { AND: { session: session, question: question } },
+      filter: { AND: { session: session, question: Array.isArray(question) ? { IN: question } : question } },
       limit: 10000
     }).then(function (r) { return (r && r.data) || []; });
   }
@@ -185,7 +206,7 @@
     SERVER: SERVER, TABLE: TABLE, QUESTIONS: QUESTIONS,
     countries: countries, countryName: countryName, guessCountry: guessCountry,
     formatLocation: formatLocation, parseLocation: parseLocation,
-    esc: esc, sessionId: sessionId,
+    esc: esc, sessionId: sessionId, stepQuestion: stepQuestion,
     encryptKey: encryptKey, decryptKey: decryptKey,
     submit: submit, results: results, remove: remove, isoNow: isoNow
   };

@@ -53,6 +53,30 @@
       color: var(--accent-ink); background: var(--accent); border-radius: 28px 0 28px 10px; }
     button[disabled] { opacity: .6; cursor: default; }
     .link-btn { background: transparent; color: var(--accent); padding: 4px 0; font-size: 15px; justify-self: start; border-radius: 0; }
+    .progress { display: flex; gap: 6px; }
+    .progress i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); }
+    .progress i.on { background: var(--accent); }
+    fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+    .opts { display: grid; gap: 10px; }
+    .opts.scale { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 8px; }
+    .opt { position: relative; }
+    .opt input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+    .opt span { display: block; text-align: center; padding: 13px 12px; font-size: 17px; font-weight: 600; color: var(--fg-strong);
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px 0 14px 5px; }
+    .opts:not(.scale) .opt span { text-align: left; padding-left: 16px; }
+    .opt input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .opt input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .scale-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 6px; }
+    textarea { width: 100%; font: inherit; font-size: 17px; color: var(--fg-strong); background: var(--surface); resize: vertical; min-height: 110px;
+      border: 1px solid var(--line); border-radius: 14px 0 14px 5px; padding: 12px 14px; }
+    textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .count { font-size: 12px; color: var(--muted); text-align: right; }
+    .actions { display: flex; align-items: center; gap: 16px; }
+    .actions button[type="submit"] { flex: 1; }
+    .summary { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .summary li { display: grid; gap: 2px; font-size: 14px; }
+    .summary small { color: var(--muted); }
+    .summary b { color: var(--fg-strong); font-size: 16px; }
     .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: grid; gap: 10px; }
     .card strong { color: var(--fg-strong); font-size: 20px; }
     .msg { margin: 0; font-size: 14px; }
@@ -70,24 +94,23 @@
 
     <main>
       <div class="eyebrow" id="eyebrow">Live poll</div>
+      <div class="progress" id="progress" hidden></div>
       <h1 id="title">Live poll</h1>
       <p class="lead" id="lead"></p>
 
-      <form id="form" hidden>
-        <label>Country
-          <select id="country" required><option value="">Choose your country…</option></select>
-        </label>
-        <label>City <small>(optional)</small>
-          <input id="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="e.g. Vienna">
-        </label>
-        <button type="submit" id="send">Send</button>
+      <form id="form" hidden novalidate>
+        <div id="fields"></div>
+        <div class="actions">
+          <button type="submit" id="send">Send</button>
+          <button type="button" class="link-btn" id="skip" hidden>Skip</button>
+        </div>
         <p class="msg error" id="error" role="alert" hidden></p>
       </form>
 
       <div class="card" id="done" hidden>
         <span class="eyebrow">Thank you</span>
-        <strong id="done-answer"></strong>
-        <p class="msg">Your answer is on the presenter's screen now.</p>
+        <ul class="summary" id="summary"></ul>
+        <p class="msg" id="done-text">Your answer is on the presenter's screen now.</p>
         <button type="button" class="link-btn" id="change">Change my answer</button>
       </div>
 
@@ -112,7 +135,7 @@
     var $ = function (id) { return document.getElementById(id); };
 
     function closed(title, text) {
-      $("form").hidden = true; $("done").hidden = true; $("closed").hidden = false;
+      $("form").hidden = true; $("done").hidden = true; $("progress").hidden = true; $("closed").hidden = false;
       if (title) $("closed-title").textContent = title;
       if (text) $("closed-text").textContent = text;
     }
@@ -123,7 +146,6 @@
     }
     $("eyebrow").textContent = "Office Hours " + session + " · Live poll";
     $("title").textContent = q.title;
-    $("lead").textContent = q.lead || "";
 
     // The token arrives in the #fragment (never sent to a server). Keep it for this tab and take it
     // out of the address bar, so a screenshot or a shared link of this page does not carry it.
@@ -136,41 +158,129 @@
     var token = m ? m[1] : (function () { try { return sessionStorage.getItem(store) || ""; } catch (e) { return ""; } })();
     if (!token) return closed("This link is incomplete", "Please scan the QR code shown in the session again.");
 
-    var done = "academy-poll-answer-" + session + "-" + qid;
+    var steps = q.steps, series = steps.length > 1;
+    var current = 0, apiKey = "";
+    function saveKey(step) { return "academy-poll-answer-" + session + "-" + P.stepQuestion(qid, step); }
+    function saved(step) { try { return localStorage.getItem(saveKey(step)); } catch (e) { return null; } }
+    function remember(step, v) { try { localStorage.setItem(saveKey(step), v); } catch (e) {} }
 
-    P.decryptKey(token, session).then(function (apiKey) {
-      var sel = $("country");
-      P.countries().forEach(function (c) {
-        var o = document.createElement("option"); o.value = c.code; o.textContent = c.name; sel.appendChild(o);
-      });
-      var prev = null;
-      try { prev = P.parseLocation(localStorage.getItem(done)); } catch (e) {}
-      sel.value = prev ? prev.code : P.guessCountry();
-      if (prev) $("city").value = prev.city;
-
-      function showDone(answer) {
+    function label(step, answer) {
+      if (answer == null) return "";
+      if (step.type === "location") {
         var loc = P.parseLocation(answer);
-        $("done-answer").textContent = loc ? P.countryName(loc.code) + (loc.city ? " · " + loc.city : "") : answer;
-        $("form").hidden = true; $("done").hidden = false;
+        return loc ? P.countryName(loc.code) + (loc.city ? " · " + loc.city : "") : answer;
       }
-      if (prev) showDone(P.formatLocation(prev.code, prev.city)); else $("form").hidden = false;
+      if (step.type === "rating") return answer + " of " + (step.max || 5);
+      return answer || "Skipped";
+    }
 
-      $("change").addEventListener("click", function () { $("done").hidden = true; $("form").hidden = false; sel.focus(); });
+    function optionsHtml(name, values, prev, cls, n) {
+      return '<fieldset><div class="opts' + (cls ? " " + cls : "") + '"' + (n ? ' style="--n:' + n + '"' : "") + ">" +
+        values.map(function (v) {
+          return '<label class="opt"><input type="radio" name="' + name + '" value="' + P.esc(v) + '"' + (String(prev) === String(v) ? " checked" : "") +
+            "><span>" + P.esc(v) + "</span></label>";
+        }).join("") + "</div></fieldset>";
+    }
 
-      $("form").addEventListener("submit", function (ev) {
-        ev.preventDefault();
-        if (!sel.value) return sel.focus();
-        var answer = P.formatLocation(sel.value, $("city").value);
-        $("send").disabled = true; $("error").hidden = true;
-        P.submit(apiKey, session, qid, answer).then(function () {
-          try { localStorage.setItem(done, answer); } catch (e) {}
-          showDone(answer);
-        }).catch(function (err) {
-          if (err.status === 401 || err.status === 403) return closed();
-          $("error").textContent = "That did not go through. Please try again.";
-          $("error").hidden = false;
-        }).then(function () { $("send").disabled = false; });
-      });
+    function renderStep() {
+      var step = steps[current], prev = saved(step);
+      $("closed").hidden = true; $("done").hidden = true; $("form").hidden = false; $("error").hidden = true;
+      $("title").textContent = step.title || q.title;
+      $("lead").textContent = series ? (current === 0 ? q.lead || "" : "") : q.lead || "";
+      $("lead").hidden = !$("lead").textContent;
+      if (series) {
+        $("eyebrow").textContent = "Office Hours " + session + " · " + q.title + " · " + (current + 1) + " of " + steps.length;
+        $("progress").hidden = false;
+        $("progress").innerHTML = steps.map(function (s, i) { return "<i" + (i <= current ? ' class="on"' : "") + "></i>"; }).join("");
+      }
+      $("send").textContent = current < steps.length - 1 ? "Next" : "Send";
+      $("skip").hidden = !step.optional;
+
+      var f = $("fields");
+      if (step.type === "location") {
+        var p = P.parseLocation(prev);
+        f.innerHTML = '<label>Country <select id="country" required><option value="">Choose your country…</option>' +
+          P.countries().map(function (c) { return '<option value="' + c.code + '">' + P.esc(c.name) + "</option>"; }).join("") +
+          '</select></label><label style="margin-top:14px">City <small>(optional)</small>' +
+          '<input id="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="e.g. Vienna"></label>';
+        $("country").value = p ? p.code : P.guessCountry();
+        if (p) $("city").value = p.city;
+      } else if (step.type === "rating") {
+        var min = step.min || 1, max = step.max || 5, vals = [];
+        for (var v = min; v <= max; v++) vals.push(String(v));
+        f.innerHTML = optionsHtml("answer", vals, prev, "scale", vals.length) +
+          (step.labels ? '<div class="scale-labels"><span>' + P.esc(step.labels[0]) + "</span><span>" + P.esc(step.labels[1]) + "</span></div>" : "");
+      } else if (step.type === "choice") {
+        f.innerHTML = optionsHtml("answer", step.options || [], prev);
+      } else {
+        var max_ = step.max || 280;
+        f.innerHTML = '<label>Your answer' + (step.optional ? " <small>(optional)</small>" : "") +
+          '<textarea id="text" maxlength="' + max_ + '"></textarea></label><div class="count" id="count"></div>';
+        var ta = $("text");
+        ta.value = prev || "";
+        var upd = function () { $("count").textContent = ta.value.length + " / " + max_; };
+        ta.addEventListener("input", upd); upd();
+      }
+    }
+
+    function value(step) {
+      if (step.type === "location") return $("country").value ? P.formatLocation($("country").value, $("city").value) : "";
+      if (step.type === "text") return $("text").value.replace(/\s+/g, " ").trim().slice(0, step.max || 280);
+      var c = document.querySelector('input[name="answer"]:checked');
+      return c ? c.value : "";
+    }
+
+    function showDone() {
+      $("form").hidden = true; $("done").hidden = false; $("progress").hidden = true;
+      $("title").textContent = series ? q.title : (steps[0].title || q.title);
+      $("lead").hidden = true;
+      $("eyebrow").textContent = "Office Hours " + session + " · Live poll";
+      $("summary").innerHTML = steps.map(function (s) {
+        var a = saved(s);
+        return a == null ? "" : "<li>" + (series ? "<small>" + P.esc(s.title) + "</small>" : "") + "<b>" + P.esc(label(s, a)) + "</b></li>";
+      }).join("");
+      $("done-text").textContent = series ? "Your answers are on the presenter's screen now." : "Your answer is on the presenter's screen now.";
+      $("change").textContent = series ? "Change my answers" : "Change my answer";
+    }
+
+    function next() {
+      current++;
+      if (current < steps.length) renderStep(); else showDone();
+      window.scrollTo(0, 0);
+    }
+
+    // Each step is saved when the attendee moves on, so leaving after step 1 still counts.
+    function send(step, answer) {
+      $("send").disabled = true; $("error").hidden = true;
+      P.submit(apiKey, session, P.stepQuestion(qid, step), answer).then(function () {
+        remember(step, answer);
+        next();
+      }).catch(function (err) {
+        if (err.status === 401 || err.status === 403) return closed();
+        $("error").textContent = "That did not go through. Please try again.";
+        $("error").hidden = false;
+      }).then(function () { $("send").disabled = false; });
+    }
+
+    $("form").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var step = steps[current], answer = value(step);
+      if (!answer && !step.optional) {
+        $("error").textContent = step.type === "location" ? "Please choose your country." : "Please pick an answer.";
+        $("error").hidden = false;
+        return;
+      }
+      if (!answer) return next(); // optional and empty: nothing to store
+      send(step, answer);
+    });
+    $("skip").addEventListener("click", function () { next(); });
+    $("change").addEventListener("click", function () { current = 0; renderStep(); });
+
+    P.decryptKey(token, session).then(function (k) {
+      apiKey = k;
+      // all steps answered before (e.g. the page was reopened): show the summary
+      var all = steps.every(function (s) { return saved(s) != null || s.optional; }) && steps.some(function (s) { return saved(s) != null; });
+      if (all) showDone(); else renderStep();
     }).catch(function () {
       closed("This link is not valid", "Please scan the QR code shown in the session again.");
     });

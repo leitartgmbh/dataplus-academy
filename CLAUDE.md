@@ -55,6 +55,7 @@ previous folder. Things shared by all events live in `assets/` at the root.
 ```
 index.html              series root: forwards to the current edition (change "1/" when #2 goes live)
 assets/                 shared by all events
+  poll.js               live poll: Data+ Server URL, table, question bank, token, API calls
   people.js             presenter registry: id → name, job title, photo
   events.js             list of event folders (label, title, date, status) for the header dropdown;
                         upcoming events also have `start` (ISO with offset) and, once it exists, `seat`
@@ -80,13 +81,17 @@ assets/                 shared by all events
   media/screenshots/    images used by this event's blocks
 2/                      Data+ Academy #2 · 16 Dec 2026 · "Building planning apps" (branched 2026-12-14)
 3/                      Data+ Academy #3 · 20 Jan 2027 · "Mapping workflows in Qlik with Data+ Flow",
-                        "Coming soon…" placeholder (branch from 2/ like 2/ was from 1/)
+                        branched from 2/ on 2026-12-22 for the live poll; agenda is a DRAFT (blocks and
+                        times are placeholders). Root redirect stays on 2/ until the agenda exists.
 4/ … 8/                 planned (2026-12-18, topics open, not announced): #4 Mon 15 Feb, #5 Tue 9 Mar,
                         #6 Wed 7 Apr, #7 Thu 29 Apr, #8 Thu 20 May 2027, all 16:00 (CET, CEST from #6).
                         About every 3 weeks, never on a public holiday, 4 weeks over Easter.
                         Schedule confirmed as preliminary on 2026-12-21. "Coming soon…" placeholders; each shows
                         "Save your seat" + QR as soon as its `seat` is set in `assets/events.js` (leitart.de uses
                         one HubSpot form per session, so the link only exists once that form is created)
+poll/                   live poll, shared by all events (see "Live poll" below)
+  index.html            attendee page (phone): ?s=<session>&q=<poll id>#t=<token>
+  live/index.html       presenter page: keys, QR code, live results (&frame=1 inside a block)
 reference/              webinar-2026-11.html (source content + look, not part of the portal)
 ```
 
@@ -211,6 +216,29 @@ Work against `npm start` (https://localhost:3000, the full-screen Qlik view work
 Publish only when asked: commit + `git push` to `main`; GitHub Pages rebuilds in about
 1–2 minutes, then https://leitartgmbh.github.io/dataplus-academy/ shows the new version
 (hard-reload, Pages caches for ~10 min).
+
+## Live poll (since 2026-12-22)
+
+Attendees answer on their phone via QR code; answers go straight from the browser to the
+Data+ Server DB API (`https://mbztkwjxpv.dataplus.leitart.de`, CORS open), no other backend.
+
+- One table for all sessions: `academy_polls` (space `academy_webinar_polls`), columns
+  `session,question,answer,timestamp`; row id `<session>-<device>-<question>`, written with
+  upsert (a changed answer replaces the old one). Series steps are stored as `<poll>.<step>`.
+- Two permanent API keys, never in the repo: `academy_poll_presenter` (read + delete), entered
+  once in `poll/live/`; `academy_poll_attendee` (update only, `academy_polls` only), a new value
+  before each session, entered in `poll/live/` (stored with its session number), regenerated
+  after the session so old QR codes stop working.
+- The attendee key reaches the phones as an AES-GCM token in the link fragment (`#t=`). The
+  decryption constant is public in `assets/poll.js`: this hides the key from the link, it does
+  not protect it. Key rotation after the session is the protection.
+- Question bank in `assets/poll.js`: `location` (country + city) and `feedback` (series: rating
+  1–5, choice of next topic, optional comment). Step types: location, rating, choice, text.
+- In an event: block field `poll: "<poll id>"` (3/academy.js). With `?presenter=1` the block
+  embeds `poll/live/`; visitors see a note. Results count only answers from 3 h before to 4 h
+  after the session start (`&startsat=now` / `&all=1` on `poll/live/` for tests).
+- Never delete with `["*"]` (empties every session); "Delete these answers" removes only the
+  shown poll's rows.
 
 ## Running locally
 

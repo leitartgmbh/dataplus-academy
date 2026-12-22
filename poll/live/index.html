@@ -38,7 +38,7 @@
     .logo { height: 40px; width: auto; }
     .logo-on-dark { display: var(--logo-dark); }
     .logo-on-light { display: var(--logo-light); }
-    header > span { font-weight: 600; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line); }
+    header > #label { font-weight: 600; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line); }
     header .spacer { flex: 1; }
     .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
     .live i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
@@ -50,7 +50,8 @@
     .ask { display: grid; align-content: start; gap: 16px; }
     .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
     h1 { margin: 0; color: var(--fg-strong); font-size: clamp(26px, 3vw, 40px); line-height: 1.12; font-weight: 600; }
-    .qr { background: #fff; padding: 14px; border-radius: 75px 0 75px 25px; justify-self: start; }
+    /* quiet zone: the leaf corners must not come near the finder squares */
+    .qr { background: #fff; padding: 30px; border-radius: 40px 0 40px 14px; justify-self: start; }
     .qr svg { display: block; width: clamp(200px, 30vh, 320px); height: auto; }
     .hint { margin: 0; font-size: 14px; color: var(--muted); }
     .tools { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -63,6 +64,20 @@
     .total { display: flex; align-items: baseline; gap: 12px; }
     .total strong { font-size: 56px; line-height: 1; font-weight: 700; color: var(--fg-strong); font-variant-numeric: tabular-nums; }
     .total span { color: var(--muted); }
+    .panels { min-height: 0; display: grid; gap: 18px; overflow: auto; }
+    .panels.multi { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); align-items: start; }
+    .panel { display: grid; gap: 12px; align-content: start; min-width: 0; }
+    .panels.multi .panel { background: var(--deep); border-radius: 16px; padding: 16px 18px; }
+    .panel h3 { margin: 0; font-size: 15px; line-height: 1.3; color: var(--fg-strong); font-weight: 600; }
+    .panel h3 small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .avg { display: flex; align-items: baseline; gap: 8px; }
+    .avg strong { font-size: 44px; line-height: 1; font-weight: 700; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .avg span { color: var(--muted); font-size: 14px; }
+    .texts { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+    .texts li { padding: 10px 12px; background: var(--surface); border-radius: 12px 0 12px 4px; color: var(--fg-strong); font-size: 14px; overflow-wrap: anywhere; }
+    .panels.multi .bar { grid-template-columns: minmax(70px, 120px) 1fr 28px; gap: 10px; }
+    .panels.multi .bar .track { height: 16px; }
+    .panels.multi .bar .name { white-space: normal; font-size: 14px; line-height: 1.25; }
     .bars { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 12px; overflow: auto; }
     .bar { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 40px; gap: 14px; align-items: center; }
     .bar .name { color: var(--fg-strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -79,6 +94,12 @@
     .setup input { font: inherit; color: var(--fg-strong); background: var(--bg); border: 1px solid var(--line); border-radius: 12px 0 12px 4px; padding: 10px 12px; }
     .msg.error { color: var(--error); margin: 0; font-size: 14px; }
     footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    /* &frame=1: inside the agenda's poll block (../../3/ etc.), which has its own header */
+    .in-frame .page { padding: 0; max-width: none; gap: 12px; }
+    /* the block above already shows logo, session and question */
+    .in-frame header .logo, .in-frame #label, .in-frame footer, .in-frame .ask h1 { display: none; }
+    .in-frame header { justify-content: flex-end; padding-right: 12px; }
+    .in-frame .qr svg { width: clamp(180px, 34vh, 320px); }
     @media (max-width: 899px) { html, body { height: auto; } .page { height: auto; } main { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -107,7 +128,7 @@
       </section>
       <section class="results" aria-live="polite">
         <div class="total"><strong id="total">0</strong><span id="total-label">answers</span></div>
-        <ul class="bars" id="bars"></ul>
+        <div class="panels" id="panels"></div>
         <div class="note" id="note"></div>
       </section>
     </main>
@@ -148,6 +169,7 @@
     "use strict";
     var P = window.AcademyPoll;
     var params = new URLSearchParams(location.search);
+    if (params.get("frame") === "1") document.documentElement.classList.add("in-frame");
     var session = P.sessionId(params.get("s"));
     var qid = params.get("q") || "";
     var q = P.QUESTIONS[qid];
@@ -161,7 +183,9 @@
       return;
     }
     $("label").textContent = "Office Hours " + session;
-    $("title").textContent = q.title;
+    $("title").textContent = q.steps.length > 1 ? q.title : (q.steps[0].title || q.title);
+    var questions = q.steps.map(function (st) { return P.stepQuestion(qid, st); });
+    var series = q.steps.length > 1;
 
     // Time window: answers count from 3 h before to 4 h after the session start (assets/events.js).
     // Junk written with the public attendee key at another time stays out of the count.
@@ -217,7 +241,7 @@
       ev.preventDefault();
       var key = $("k-pre").value.trim();
       if (!key) return;
-      P.results(key, session, qid).then(function () {
+      P.results(key, session, questions).then(function () {
         write(PRE, key); start_();
       }).catch(function (err) {
         $("pre-error").textContent = err.status === 401 || err.status === 403
@@ -255,63 +279,115 @@
       $("qr").innerHTML = code.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
     }
 
-    function render() {
-      var kept = rows.filter(inWindow);
-      var hidden = rows.length - kept.length;
+    // Keyed bars: rows are reused, so the widths animate instead of jumping.
+    function updateBars(ul, items, opts) {
+      opts = opts || {};
+      var max = Math.max.apply(null, items.map(function (it) { return it.n; }).concat([1]));
+      var existing = {};
+      Array.prototype.forEach.call(ul.querySelectorAll(".bar"), function (li) { existing[li.dataset.key] = li; });
+      ul.querySelectorAll(".empty").forEach(function (e) { e.remove(); });
+      if (!items.length) { ul.innerHTML = "<li class='empty'>" + P.esc(opts.empty || "Waiting for the first answer…") + "</li>"; return; }
+      items.forEach(function (it, i) {
+        var li = existing[it.key];
+        if (!li) {
+          li = document.createElement("li"); li.className = "bar"; li.dataset.key = it.key;
+          li.innerHTML = "<span class='name'></span><span class='track'><b style='width:0'></b></span><span class='n'></span>";
+        }
+        delete existing[it.key];
+        li.querySelector(".name").innerHTML = P.esc(it.name) + (it.sub ? "<small>" + P.esc(it.sub) + "</small>" : "");
+        li.querySelector(".n").textContent = it.n;
+        if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
+        var w = it.n ? Math.max(4, it.n / max * 100) : 0;
+        requestAnimationFrame(function () { li.querySelector("b").style.width = w + "%"; });
+      });
+      Object.keys(existing).forEach(function (k) { existing[k].remove(); });
+    }
+
+    function locationItems(list) {
       var byCode = {};
-      kept.forEach(function (r) {
+      list.forEach(function (r) {
         var loc = P.parseLocation(r.answer);
         if (!loc) return;
         var g = byCode[loc.code] || (byCode[loc.code] = { code: loc.code, n: 0, cities: {} });
         g.n++;
-        if (loc.city) {
-          var key = loc.city.toLowerCase();
-          if (!g.cities[key]) g.cities[key] = loc.city;
+        if (loc.city && !g.cities[loc.city.toLowerCase()]) g.cities[loc.city.toLowerCase()] = loc.city;
+      });
+      return Object.keys(byCode).map(function (c) { return byCode[c]; })
+        .sort(function (a, b) { return b.n - a.n || P.countryName(a.code).localeCompare(P.countryName(b.code), "en"); })
+        .map(function (g) {
+          var cities = Object.keys(g.cities).map(function (k) { return g.cities[k]; }).sort();
+          return { key: g.code, name: P.countryName(g.code), n: g.n,
+            sub: cities.slice(0, 5).join(", ") + (cities.length > 5 ? " +" + (cities.length - 5) : "") };
+        });
+    }
+
+    // one panel per step, built once; render() only fills them
+    function buildPanels() {
+      var box = $("panels");
+      box.className = "panels" + (series ? " multi" : "");
+      box.innerHTML = q.steps.map(function (st, i) {
+        var head = series ? "<h3>" + P.esc(st.title) + "<small id='pn-" + i + "'></small></h3>" : "";
+        var body = st.type === "text" ? "<ul class='texts' id='pb-" + i + "'></ul>" :
+          (st.type === "rating" ? "<div class='avg'><strong id='pa-" + i + "'>–</strong><span>average</span></div>" : "") +
+          "<ul class='bars' id='pb-" + i + "'></ul>";
+        return "<div class='panel'>" + head + body + "</div>";
+      }).join("");
+    }
+
+    function render() {
+      var kept = rows.filter(inWindow);
+      var hidden = rows.length - kept.length;
+      var people = {};
+      kept.forEach(function (r) { people[String(r.id).split("-").slice(0, 2).join("-")] = 1; });
+
+      q.steps.forEach(function (st, i) {
+        var list = kept.filter(function (r) { return r.question === questions[i]; });
+        if (series) $("pn-" + i).textContent = list.length + (list.length === 1 ? " answer" : " answers");
+        var ul = $("pb-" + i);
+        if (st.type === "location") {
+          updateBars(ul, locationItems(list));
+        } else if (st.type === "rating") {
+          var min = st.min || 1, max = st.max || 5, items = [], sum = 0, n = 0;
+          for (var v = max; v >= min; v--) {
+            var c = list.filter(function (r) { return String(r.answer) === String(v); }).length;
+            items.push({ key: String(v), name: String(v) + (v === max && st.labels ? " · " + st.labels[1] : v === min && st.labels ? " · " + st.labels[0] : ""), n: c });
+            sum += v * c; n += c;
+          }
+          $("pa-" + i).textContent = n ? (sum / n).toFixed(1) : "–";
+          updateBars(ul, n ? items : []);
+        } else if (st.type === "choice") {
+          var counts = (st.options || []).map(function (o) {
+            return { key: o, name: o, n: list.filter(function (r) { return r.answer === o; }).length };
+          }).sort(function (a, b) { return b.n - a.n; });
+          updateBars(ul, list.length ? counts : []);
+        } else {
+          var latest = list.slice().sort(function (a, b) { return String(b.timestamp).localeCompare(String(a.timestamp)); }).slice(0, 8);
+          ul.innerHTML = latest.length ? latest.map(function (r) { return "<li>" + P.esc(r.answer) + "</li>"; }).join("") :
+            "<li class='empty'>No comments yet</li>";
         }
       });
-      var groups = Object.keys(byCode).map(function (c) { return byCode[c]; })
-        .sort(function (a, b) { return b.n - a.n || P.countryName(a.code).localeCompare(P.countryName(b.code), "en"); });
-      var max = groups.length ? groups[0].n : 1;
 
-      $("total").textContent = kept.length;
-      $("total-label").textContent = (kept.length === 1 ? "answer" : "answers") +
-        (groups.length ? " · " + groups.length + (groups.length === 1 ? " country" : " countries") : "");
-
-      var bars = $("bars");
-      if (!groups.length) {
-        bars.innerHTML = "<li class='empty'>Waiting for the first answer…</li>";
+      if (series) {
+        var np = Object.keys(people).length;
+        $("total").textContent = np;
+        $("total-label").textContent = np === 1 ? "person answered" : "people answered";
       } else {
-        // Reuse rows by country so the widths animate instead of jumping.
-        var existing = {};
-        Array.prototype.forEach.call(bars.querySelectorAll(".bar"), function (li) { existing[li.dataset.code] = li; });
-        bars.querySelectorAll(".empty").forEach(function (e) { e.remove(); });
-        groups.forEach(function (g, i) {
-          var li = existing[g.code];
-          if (!li) {
-            li = document.createElement("li"); li.className = "bar"; li.dataset.code = g.code;
-            li.innerHTML = "<span class='name'></span><span class='track'><b style='width:0'></b></span><span class='n'></span>";
-          }
-          delete existing[g.code];
-          var cities = Object.keys(g.cities).map(function (k) { return g.cities[k]; }).sort();
-          var shown = cities.slice(0, 5).join(", ") + (cities.length > 5 ? " +" + (cities.length - 5) : "");
-          li.querySelector(".name").innerHTML = P.esc(P.countryName(g.code)) + (shown ? "<small>" + P.esc(shown) + "</small>" : "");
-          li.querySelector(".n").textContent = g.n;
-          if (bars.children[i] !== li) bars.insertBefore(li, bars.children[i] || null);
-          requestAnimationFrame(function () { li.querySelector("b").style.width = Math.max(4, g.n / max * 100) + "%"; });
-        });
-        Object.keys(existing).forEach(function (c) { existing[c].remove(); });
+        var groups = q.steps[0].type === "location" ? locationItems(kept).length : 0;
+        $("total").textContent = kept.length;
+        $("total-label").textContent = (kept.length === 1 ? "answer" : "answers") +
+          (groups ? " · " + groups + (groups === 1 ? " country" : " countries") : "");
       }
 
       var note = useWindow
         ? "Counting answers around the session start " + start.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
-        : "Counting all answers for this question";
+        : "Counting all answers for this poll";
       if (hidden) note += " · " + hidden + " outside that time not shown";
       $("note").textContent = note;
     }
 
     function refresh() {
       if (!presenterKey()) return showForm("setup-pre");
-      P.results(presenterKey(), session, qid).then(function (data) {
+      P.results(presenterKey(), session, questions).then(function (data) {
         rows = data;
         render();
         setLive("on", "Live");
@@ -346,12 +422,13 @@
     $("clear").addEventListener("click", function () {
       var ids = rows.map(function (r) { return r.id; });
       if (!ids.length) return;
-      if (!confirm("Delete all " + ids.length + " answers to “" + q.title + "” of Office Hours " + session + "? This cannot be undone.")) return;
+      if (!confirm("Delete all " + ids.length + " answers to “" + $("title").textContent + "” of Office Hours " + session + "? This cannot be undone.")) return;
       P.remove(presenterKey(), ids).catch(function (err) {
         alert("Delete failed (" + (err.status || "no answer") + "). Does the presenter key have the delete right?");
-      }).then(function () { rows = []; $("bars").innerHTML = ""; clearTimeout(timer); refresh(); });
+      }).then(function () { rows = []; buildPanels(); clearTimeout(timer); refresh(); });
     });
 
+    buildPanels();
     start_();
   })();
   </script>
