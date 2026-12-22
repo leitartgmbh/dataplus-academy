@@ -114,6 +114,46 @@
     .in-dock .total { gap: 8px; justify-content: center; }
     .in-dock .total strong { font-size: 22px; }
     .in-dock .total span { font-size: 13px; }
+    /* &dock=1&results=1: taller card (wrap-up view) that also lists the incoming answers */
+    .in-dock.with-results main { grid-template-rows: auto minmax(0, 1fr); height: 100%; justify-items: stretch; }
+    .in-dock.with-results .ask { justify-self: center; }
+    .in-dock.with-results .qr svg { width: 136px; }
+    .in-dock.with-results .results { grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+    /* series: compact statistics, so all steps fit the block next to the QR code */
+    .multi-q .total strong { font-size: 34px; }
+    .multi-q .results { padding: 16px 20px; gap: 10px; }
+    .panels.multi { gap: 12px; }
+    .panels.multi .panel { padding: 12px 14px; gap: 8px; }
+    .panels.multi .panel h3 { font-size: 14px; }
+    .panels.multi .avg strong { font-size: 28px; }
+    .panels.multi .bars { gap: 6px; }
+    .panels.multi .bar { grid-template-columns: minmax(70px, 130px) 1fr 24px; gap: 8px; }
+    .panels.multi .bar .name { font-size: 13px; }
+    .panels.multi .bar .track { height: 12px; }
+    .panels.multi .bar .n { font-size: 14px; }
+    .panels.multi .empty { font-size: 13px; }
+    details.more > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+    details.more > summary::-webkit-details-marker { display: none; }
+    details.more > summary::after { content: ""; flex: none; margin-left: auto; width: 7px; height: 7px; border: solid var(--muted);
+      border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .2s; }
+    details.more[open] > summary::after { transform: rotate(-135deg); }
+    details.more[open] > .texts { margin-top: 10px; max-height: 260px; overflow: auto; }
+    .in-dock.with-results, .in-dock.with-results body { overflow: hidden; }
+    .in-dock.with-results .page { height: 100%; }
+    .in-dock.with-results .eyebrow { letter-spacing: .1em; }
+    .in-dock.with-results .total strong { font-size: 22px; }
+    .in-dock.with-results .t-rating .bars { display: none; }
+    .in-dock.with-results .t-rating .avg { margin-top: -2px; }
+    .in-dock.with-results .panels { overflow: auto; display: grid; gap: 10px; }
+    .in-dock.with-results .panels.multi { grid-template-columns: minmax(0, 1fr); }
+    .in-dock.with-results .panels.multi .panel { padding: 12px 14px; gap: 8px; }
+    .in-dock.with-results .panel h3 { font-size: 13px; }
+    .in-dock.with-results .avg strong { font-size: 30px; }
+    .in-dock.with-results .bars { gap: 6px; }
+    .in-dock.with-results .panels.multi .bar { grid-template-columns: minmax(0, 1fr) 70px 20px; gap: 8px; }
+    .in-dock.with-results .panels.multi .bar .name { font-size: 12px; }
+    .in-dock.with-results .panels.multi .bar .track { height: 12px; }
+    .in-dock.with-results .texts li { font-size: 12px; padding: 7px 10px; }
     .dock-msg { margin: 0; font-size: 13px; color: var(--muted); text-align: center; align-self: center; }
     @media (max-width: 899px) { html, body { height: auto; } .page { height: auto; } main { grid-template-columns: 1fr; } }
   </style>
@@ -187,6 +227,7 @@
     if (params.get("frame") === "1") document.documentElement.classList.add("in-frame");
     var dock = params.get("dock") === "1";
     if (dock) document.documentElement.classList.add("in-dock");
+    if (dock && params.get("results") === "1") document.documentElement.classList.add("with-results");
     var session = P.sessionId(params.get("s"));
     var qid = params.get("q") || "";
     var q = P.QUESTIONS[qid];
@@ -200,10 +241,11 @@
       return;
     }
     $("label").textContent = "Office Hours " + session;
-    if (dock) $("ask-eyebrow").textContent = "Scan to answer";
+    if (dock) $("ask-eyebrow").textContent = params.get("results") === "1" ? "Scan · " + q.title : "Scan to answer";
     $("title").textContent = q.steps.length > 1 ? q.title : (q.steps[0].title || q.title);
     var questions = q.steps.map(function (st) { return P.stepQuestion(qid, st); });
     var series = q.steps.length > 1;
+    if (series) document.documentElement.classList.add("multi-q");
 
     // Time window: answers count from 3 h before to 4 h after the session start (assets/events.js).
     // Junk written with the public attendee key at another time stays out of the count.
@@ -352,10 +394,14 @@
       box.className = "panels" + (series ? " multi" : "");
       box.innerHTML = q.steps.map(function (st, i) {
         var head = series ? "<h3>" + P.esc(st.title) + "<small id='pn-" + i + "'></small></h3>" : "";
+        // open answers in a series: folded, only the counter shows (they would not fit the planned space)
+        if (series && st.type === "text") {
+          return "<div class='panel t-text'><details class='more'><summary>" + head + "</summary><ul class='texts' id='pb-" + i + "'></ul></details></div>";
+        }
         var body = st.type === "text" ? "<ul class='texts' id='pb-" + i + "'></ul>" :
           (st.type === "rating" ? "<div class='avg'><strong id='pa-" + i + "'>–</strong><span>average</span></div>" : "") +
           "<ul class='bars' id='pb-" + i + "'></ul>";
-        return "<div class='panel'>" + head + body + "</div>";
+        return "<div class='panel t-" + st.type + "'>" + head + body + "</div>";
       }).join("");
     }
 

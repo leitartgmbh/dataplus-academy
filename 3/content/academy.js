@@ -73,7 +73,8 @@
         },
 
         /* DRAFT: 5 + 2 + 15 + 10 + 7 + 4 + 2 = 45 min; blocks and times are placeholders */
-        pollDock: "intro",   // QR card on the overview and the opening blocks (presenter mode), see ../academy.js
+        pollDock: "intro",
+        wrapUpPoll: "feedback",   // QR code + incoming answers on the wrap-up view (presenter mode)   // QR card on the overview and the opening blocks (presenter mode), see ../academy.js
         blocks: [
           {
             from: 0, minutes: 5, frame: true,

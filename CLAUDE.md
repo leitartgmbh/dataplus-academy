@@ -245,6 +245,10 @@ Data+ Server DB API (`https://mbztkwjxpv.dataplus.leitart.de`, CORS open), no ot
   `frame` nor `poll`), hidden on the block that shows the same poll in full. From the first
   contribution on it is gone, so it never covers the next presenter's screen; answering still works.
   #3 timing: Welcome 0–5 (card) · Live poll 5–7 (QR + results) · first contribution at 0:07.
+- **Feedback during the wrap-up:** session field `wrapUpPoll: "feedback"`. In presenter mode the
+  wrap-up view gets a taller card on the right (`&dock=1&results=1`): QR code, people count, rating
+  average only, topic bars, comments folded. In every series the statistics are compact and open
+  text answers are folded behind a counter (click to open).
 - In an event: block field `poll: "<poll id>"` (3/academy.js). With `?presenter=1` the block
   embeds `poll/live/`; visitors see a note. Results count only answers from 3 h before to 4 h
   after the session start (`&startsat=now` / `&all=1` on `poll/live/` for tests).

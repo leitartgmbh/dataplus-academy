@@ -324,20 +324,32 @@
   // stage on the overview and on every block before the first contribution (the first block that is
   // neither a frame nor a poll), so people can answer while the session opens. It is hidden on the
   // block that shows the same poll in full, and from the first contribution on (answering still works).
+  // session.wrapUpPoll: "<question id>". Presenter mode: on the wrap-up view a taller card on the right
+  // keeps that poll's QR code and its incoming answers in view (e.g. the closing feedback).
   var dockUntil = -1;
   function dockHtml() {
-    if (!presenterMode || !S.pollDock || !pollSession()) { dockUntil = -1; return ""; }
-    dockUntil = S.blocks.length;
-    for (var i = 0; i < S.blocks.length; i++) if (!S.blocks[i].frame && !S.blocks[i].poll) { dockUntil = i; break; }
-    return '<aside class="poll-dock" id="pollDock" hidden><iframe src="' + esc(pollSrc(S.pollDock, "dock")) +
-      '" title="Live poll QR code"></iframe></aside>';
+    if (!presenterMode || !pollSession()) { dockUntil = -1; return ""; }
+    var html = "";
+    if (S.pollDock) {
+      dockUntil = S.blocks.length;
+      for (var i = 0; i < S.blocks.length; i++) if (!S.blocks[i].frame && !S.blocks[i].poll) { dockUntil = i; break; }
+      html += '<aside class="poll-dock" id="pollDock" hidden><iframe src="' + esc(pollSrc(S.pollDock, "dock")) +
+        '" title="Live poll QR code"></iframe></aside>';
+    }
+    if (S.wrapUpPoll) {
+      html += '<aside class="poll-dock tall" id="pollDockWrap" hidden><iframe src="' + esc(pollSrc(S.wrapUpPoll, "dock") + "&results=1") +
+        '" title="Live poll QR code and answers"></iframe></aside>';
+    }
+    return html;
   }
   function showDock(v) {
-    var dock = $("#pollDock");
-    if (!dock) return;
-    var on = v.kind === "overview" || (v.kind === "block" && v.block < dockUntil && S.blocks[v.block].poll !== S.pollDock);
-    dock.hidden = !on;
-    main.classList.toggle("has-dock", on);
+    var open = $("#pollDock"), wrap = $("#pollDockWrap");
+    var onOpen = !!open && (v.kind === "overview" || (v.kind === "block" && v.block < dockUntil && S.blocks[v.block].poll !== S.pollDock));
+    var onWrap = !!wrap && v.kind === "next";
+    if (open) open.hidden = !onOpen;
+    if (wrap) wrap.hidden = !onWrap;
+    main.classList.toggle("has-dock", onOpen);
+    main.classList.toggle("has-dock-tall", onWrap);
   }
 
   function blockHtml(b, i, t0) {
