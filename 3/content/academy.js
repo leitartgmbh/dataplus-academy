@@ -7,6 +7,8 @@
                           question bank in ../assets/poll.js). With ?presenter=1
                           the block shows ../poll/live/ (QR code + live results; keys entered there
                           beforehand, stored in this browser). Visitors see a short note.
+     session.pollDock: "<poll id>"   presenter mode: a small QR card for that poll on the overview and on
+                          every block before the first contribution, so people answer while the session opens.
 
    DRAFT (branched from ../2/ on 2026-12-22): title, date and lead are as announced on
    leitart.de/en/data-plus-academy; the agenda blocks, their order and times are placeholders.
@@ -70,10 +72,11 @@
           ]
         },
 
-        /* DRAFT: 3 + 2 + 17 + 10 + 7 + 4 + 2 = 45 min; blocks and times are placeholders */
+        /* DRAFT: 5 + 2 + 15 + 10 + 7 + 4 + 2 = 45 min; blocks and times are placeholders */
+        pollDock: "intro",   // QR card on the overview and the opening blocks (presenter mode), see ../academy.js
         blocks: [
           {
-            from: 0, minutes: 3, frame: true,
+            from: 0, minutes: 5, frame: true,
             title: "Welcome",
             text: "Introduction to today's topics, the people presenting them, and how to send in your questions.",
             presenters: true,
@@ -82,7 +85,7 @@
             audience: true
           },
           {
-            from: 3, minutes: 2, frame: true,
+            from: 5, minutes: 2, frame: true,
             tag: { label: "Live poll", color: "gold" },
             title: "Who's joining today?",
             chip: "Live poll",
@@ -90,7 +93,7 @@
             poll: "intro"
           },
           {
-            from: 5, minutes: 17,
+            from: 7, minutes: 15,
             tag: { label: "Data+ Flow", color: "c1" },
             title: "Mapping workflows in Qlik with Data+ Flow",
             chip: "Data+ Flow",

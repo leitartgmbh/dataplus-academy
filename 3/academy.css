@@ -215,6 +215,12 @@ kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid var(--li
 /* live poll block (block.poll): presenter sees ../poll/live/ in a frame, visitors a note */
 .bv-body.poll { display: flex; }
 .poll-frame { flex: 1 1 auto; width: 100%; min-height: 420px; border: 0; border-radius: 22px; background: var(--bg); }
+/* session.pollDock: QR card at the bottom right of the stage (presenter mode, opening views only) */
+.poll-dock { --dock-w: 232px; position: absolute; right: 24px; bottom: 18px; z-index: 5; width: var(--dock-w); height: 296px;
+  border-radius: 22px; overflow: hidden; background: var(--surface); box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.poll-dock iframe { display: block; width: 100%; height: 100%; border: 0; }
+/* keep the view's content clear of the card; wide screens already have room right of the 1360 px column */
+.stage.has-dock > .view { padding-right: max(24px, calc(232px + 48px + 680px - 50%)); }
 .poll-note { align-self: flex-start; display: flex; align-items: flex-start; gap: 14px; max-width: 520px; padding: 20px 24px; border: 1px dashed var(--bc); border-radius: 22px; }
 .poll-note svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--bc); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .poll-note p { margin: 0; }
@@ -397,6 +403,8 @@ kbd { font: inherit; font-size: 11px; padding: 0 5px; border: 1px solid var(--li
 }
 /* scrolling layout (phones, short windows): viewer takes the whole screen */
 @media (max-width: 899px), (max-height: 559px) {
+  .poll-dock { display: none; }
+  .stage.has-dock > .view { padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .viewer { position: fixed; inset: auto 0 0 0; top: 0; z-index: 15; }
   .viewer-diagram { position: fixed; z-index: 40; }
   .vd-card img { max-height: calc(100vh - 80px); }

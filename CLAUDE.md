@@ -239,6 +239,12 @@ Data+ Server DB API (`https://mbztkwjxpv.dataplus.leitart.de`, CORS open), no ot
   `poll: "intro"` (role: Current Data+ customer / Interested in Data+ / Data+ partner / Just looking
   around; stored as `intro.role`, `intro.location`) and a closing `poll: "feedback"` block. Keep the
   option texts unchanged across sessions so the answers stay comparable.
+- **QR card while the session opens:** session field `pollDock: "intro"`. In presenter mode a small
+  QR card (`poll/live/?…&dock=1`, QR + "N people answered") sits at the bottom right of the stage
+  on the overview and on every block before the first contribution (first block that is neither
+  `frame` nor `poll`), hidden on the block that shows the same poll in full. From the first
+  contribution on it is gone, so it never covers the next presenter's screen; answering still works.
+  #3 timing: Welcome 0–5 (card) · Live poll 5–7 (QR + results) · first contribution at 0:07.
 - In an event: block field `poll: "<poll id>"` (3/academy.js). With `?presenter=1` the block
   embeds `poll/live/`; visitors see a note. Results count only answers from 3 h before to 4 h
   after the session start (`&startsat=now` / `&all=1` on `poll/live/` for tests).

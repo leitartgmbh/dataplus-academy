@@ -100,6 +100,21 @@
     .in-frame header .logo, .in-frame #label, .in-frame footer, .in-frame .ask h1 { display: none; }
     .in-frame header { justify-content: flex-end; padding-right: 12px; }
     .in-frame .qr svg { width: clamp(180px, 34vh, 320px); }
+    /* &dock=1: small QR card in the agenda (session.pollDock), shown while the session opens */
+    .in-dock body { background: var(--surface); }
+    .in-dock .page { padding: 14px 16px; gap: 0; grid-template-rows: 1fr; }
+    .in-dock header, .in-dock footer, .in-dock .ask h1, .in-dock .hint, .in-dock .tools,
+    .in-dock .panels, .in-dock .note { display: none; }
+    .in-dock main { grid-template-columns: 1fr; gap: 10px; align-content: start; justify-items: center; }
+    .in-dock .ask { gap: 10px; justify-items: center; text-align: center; }
+    .in-dock .eyebrow { font-size: 11px; }
+    .in-dock .qr { padding: 16px; border-radius: 26px 0 26px 9px; justify-self: center; }
+    .in-dock .qr svg { width: 168px; }
+    .in-dock .results { background: none; border: 0; padding: 0; grid-template-rows: auto; }
+    .in-dock .total { gap: 8px; justify-content: center; }
+    .in-dock .total strong { font-size: 22px; }
+    .in-dock .total span { font-size: 13px; }
+    .dock-msg { margin: 0; font-size: 13px; color: var(--muted); text-align: center; align-self: center; }
     @media (max-width: 899px) { html, body { height: auto; } .page { height: auto; } main { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -115,7 +130,7 @@
 
     <main id="main" hidden>
       <section class="ask">
-        <div class="eyebrow">Live poll · scan to answer</div>
+        <div class="eyebrow" id="ask-eyebrow">Live poll · scan to answer</div>
         <h1 id="title"></h1>
         <div class="qr" id="qr"></div>
         <p class="hint" id="hint">Point your phone camera at the code.</p>
@@ -170,6 +185,8 @@
     var P = window.AcademyPoll;
     var params = new URLSearchParams(location.search);
     if (params.get("frame") === "1") document.documentElement.classList.add("in-frame");
+    var dock = params.get("dock") === "1";
+    if (dock) document.documentElement.classList.add("in-dock");
     var session = P.sessionId(params.get("s"));
     var qid = params.get("q") || "";
     var q = P.QUESTIONS[qid];
@@ -183,6 +200,7 @@
       return;
     }
     $("label").textContent = "Office Hours " + session;
+    if (dock) $("ask-eyebrow").textContent = "Scan to answer";
     $("title").textContent = q.steps.length > 1 ? q.title : (q.steps[0].title || q.title);
     var questions = q.steps.map(function (st) { return P.stepQuestion(qid, st); });
     var series = q.steps.length > 1;
@@ -225,6 +243,13 @@
 
     function showForm(id, error) {
       clearTimeout(timer);
+      if (dock) {
+        // no key forms in the small card: they are filled in on the poll block (or poll/live/) beforehand
+        $("main").hidden = true;
+        var m = $("dock-msg") || document.querySelector(".page").appendChild(Object.assign(document.createElement("p"), { id: "dock-msg", className: "dock-msg" }));
+        m.textContent = "Live poll not set up yet: enter the keys on the poll block first.";
+        return;
+      }
       $("main").hidden = true;
       $("setup-pre").hidden = id !== "setup-pre";
       $("setup-att").hidden = id !== "setup-att";

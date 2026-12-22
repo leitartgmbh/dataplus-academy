@@ -303,15 +303,41 @@
   // block.poll: "<question id>" (question bank in ../assets/poll.js). Presenter mode: the live poll
   // page (QR code + live results, keys from this browser) fills the block. Visitors only see a note:
   // they answer by scanning the QR code on the presenter's screen.
+  function pollSession() {
+    var ev = thisEvent();
+    return ev.folder ? (ev.folder.length < 2 ? "0" : "") + ev.folder : "";
+  }
+  function pollSrc(poll, mode) {
+    return "../poll/live/?s=" + pollSession() + "&q=" + encodeURIComponent(poll) + "&" + mode + "=1" +
+      (startsAt ? "&startsat=" + encodeURIComponent(startsAt) : "");
+  }
   function pollHtml(b) {
-    var ev = thisEvent(), session = ev.folder ? (ev.folder.length < 2 ? "0" : "") + ev.folder : "";
+    var session = pollSession();
     if (!presenterMode || !session) {
       return '<div class="bv-body poll"><div class="poll-note">' + ICON.chat +
         "<p><b>Live poll</b>During the session, scan the QR code on the presenter's screen to answer.</p></div></div>";
     }
-    var src = "../poll/live/?s=" + session + "&q=" + encodeURIComponent(b.poll) + "&frame=1" +
-      (startsAt ? "&startsat=" + encodeURIComponent(startsAt) : "");
-    return '<div class="bv-body poll"><iframe class="poll-frame" src="' + esc(src) + '" title="Live poll"></iframe></div>';
+    return '<div class="bv-body poll"><iframe class="poll-frame" src="' + esc(pollSrc(b.poll, "frame")) + '" title="Live poll"></iframe></div>';
+  }
+
+  // session.pollDock: "<question id>". Presenter mode: a small QR card sits at the bottom right of the
+  // stage on the overview and on every block before the first contribution (the first block that is
+  // neither a frame nor a poll), so people can answer while the session opens. It is hidden on the
+  // block that shows the same poll in full, and from the first contribution on (answering still works).
+  var dockUntil = -1;
+  function dockHtml() {
+    if (!presenterMode || !S.pollDock || !pollSession()) { dockUntil = -1; return ""; }
+    dockUntil = S.blocks.length;
+    for (var i = 0; i < S.blocks.length; i++) if (!S.blocks[i].frame && !S.blocks[i].poll) { dockUntil = i; break; }
+    return '<aside class="poll-dock" id="pollDock" hidden><iframe src="' + esc(pollSrc(S.pollDock, "dock")) +
+      '" title="Live poll QR code"></iframe></aside>';
+  }
+  function showDock(v) {
+    var dock = $("#pollDock");
+    if (!dock) return;
+    var on = v.kind === "overview" || (v.kind === "block" && v.block < dockUntil && S.blocks[v.block].poll !== S.pollDock);
+    dock.hidden = !on;
+    main.classList.toggle("has-dock", on);
   }
 
   function blockHtml(b, i, t0) {
@@ -456,7 +482,7 @@
     main.innerHTML = views.map(function (v, k) {
       var inner = v.kind === "overview" ? overviewHtml(t0) : v.kind === "block" ? blockViews[v.block] : nextHtml(v.session);
       return '<section class="view wrap" id="v-' + v.id + '" data-v="' + k + '" aria-label="' + esc(v.label) + '" hidden>' + inner + "</section>";
-    }).join("");
+    }).join("") + dockHtml();
 
     // presenter photos: hide the <img> if the file is missing, the initials stay
     $$(".avatar img", main).forEach(function (img) {
@@ -524,6 +550,7 @@
       try { history.replaceState(null, "", id ? base + "#" + id : base + (editions.length > 1 && S ? "#" + S.id : "")); } catch (e) { /* file:// in some browsers */ }
     }
     if (window.innerWidth < 900 || window.innerHeight < 560) window.scrollTo(0, 0);
+    showDock(v);
     renderDiagram();
   }
   function reduced() { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
