@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Data+ Academy · Live poll results</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // /poll/live → /poll/live/ : the relative paths (../../assets/…) only resolve with the trailing slash.
+    if (!/\/$|\.html?$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+  </script>
+  <link rel="icon" type="image/png" href="../../assets/logos/logo-grau.png">
+  <script>
+    try { var t = localStorage.getItem("academy-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <!-- Presenter side of the live poll: QR code + live results. Link: poll/live/?s=<session>&q=<question>
+       Optional: &startsat=<ISO>|now (session start for the time window), &all=1 (no time window). -->
+  <style>
+    @font-face { font-family: "Montserrat"; font-weight: 400; font-display: swap; src: url("../../assets/fonts/montserrat-400.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 600; font-display: swap; src: url("../../assets/fonts/montserrat-600.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 700; font-display: swap; src: url("../../assets/fonts/montserrat-700.woff2") format("woff2"); }
+    :root {
+      --bg: #2E353A; --surface: #3A4248; --deep: #23282C; --fg: rgba(255, 255, 255, .80); --fg-strong: #FFFFFF; --muted: #9AA3A8;
+      --line: rgba(255, 255, 255, .14); --accent: #4CA0AA; --accent-ink: #0F2326; --gold: #FABB00; --focus: #FABB00; --error: #E64435;
+      --logo-dark: block; --logo-light: none; color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #F2F5F5; --surface: #FFFFFF; --deep: #E2EAEC; --fg: #3B4449; --fg-strong: #232A2D; --muted: #5F666A;
+      --line: rgba(59, 68, 73, .16); --accent: #266874; --accent-ink: #FFFFFF; --gold: #B3524B; --focus: #266874; --error: #B3524B;
+      --logo-dark: none; --logo-light: block; color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 "Montserrat", Arial, Helvetica, sans-serif; }
+    .page { height: 100%; display: grid; grid-template-rows: auto 1fr auto; gap: 16px; max-width: 1360px; margin: 0 auto; padding: 16px 24px; }
+    header { display: flex; align-items: center; gap: 12px; }
+    .logo { height: 40px; width: auto; }
+    .logo-on-dark { display: var(--logo-dark); }
+    .logo-on-light { display: var(--logo-light); }
+    header > span { font-weight: 600; font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line); }
+    header .spacer { flex: 1; }
+    .live { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+    .live i { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+    .live.on i { background: var(--accent); box-shadow: 0 0 0 0 var(--accent); animation: pulse 2s infinite; }
+    .live.err i { background: var(--error); }
+    @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(76, 160, 170, .6); } 100% { box-shadow: 0 0 0 10px rgba(76, 160, 170, 0); } }
+    @media (prefers-reduced-motion: reduce) { .live.on i { animation: none; } .bar b { transition: none !important; } }
+    main { display: grid; grid-template-columns: minmax(280px, 380px) 1fr; gap: 32px; min-height: 0; }
+    .ask { display: grid; align-content: start; gap: 16px; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0; color: var(--fg-strong); font-size: clamp(26px, 3vw, 40px); line-height: 1.12; font-weight: 600; }
+    .qr { background: #fff; padding: 14px; border-radius: 75px 0 75px 25px; justify-self: start; }
+    .qr svg { display: block; width: clamp(200px, 30vh, 320px); height: auto; }
+    .hint { margin: 0; font-size: 14px; color: var(--muted); }
+    .tools { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn { font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 7px 14px; color: var(--fg); background: transparent;
+      border: 1px solid var(--line); border-radius: 12px 0 12px 4px; }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); font-size: 15px; padding: 10px 20px; border-radius: 28px 0 28px 10px; }
+    .btn:focus-visible, input:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .results { min-height: 0; display: grid; grid-template-rows: auto 1fr auto; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px 26px; }
+    .total { display: flex; align-items: baseline; gap: 12px; }
+    .total strong { font-size: 56px; line-height: 1; font-weight: 700; color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+    .total span { color: var(--muted); }
+    .bars { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 12px; overflow: auto; }
+    .bar { display: grid; grid-template-columns: minmax(120px, 220px) 1fr 40px; gap: 14px; align-items: center; }
+    .bar .name { color: var(--fg-strong); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .bar .name small { display: block; font-weight: 400; font-size: 12px; color: var(--muted); white-space: normal; }
+    .bar .track { height: 22px; background: var(--deep); border-radius: 0 11px 11px 0; overflow: hidden; }
+    .bar b { display: block; height: 100%; background: var(--accent); border-radius: 0 11px 11px 0; transition: width .6s ease; }
+    .bar:first-child b { background: var(--gold); }
+    .bar .n { text-align: right; font-weight: 700; color: var(--fg-strong); font-variant-numeric: tabular-nums; }
+    .empty { color: var(--muted); align-self: center; justify-self: center; text-align: center; }
+    .note { font-size: 12px; color: var(--muted); }
+    .setup { max-width: 520px; display: grid; gap: 14px; align-self: start; background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
+    .setup label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--fg-strong); }
+    .setup label small { font-weight: 400; color: var(--muted); }
+    .setup input { font: inherit; color: var(--fg-strong); background: var(--bg); border: 1px solid var(--line); border-radius: 12px 0 12px 4px; padding: 10px 12px; }
+    .msg.error { color: var(--error); margin: 0; font-size: 14px; }
+    footer { font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+    @media (max-width: 899px) { html, body { height: auto; } .page { height: auto; } main { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <img class="logo logo-on-dark" src="../../assets/logos/logo-weiss.png" alt="Data+ · a Leitart solution">
+      <img class="logo logo-on-light" src="../../assets/logos/logo-grau.png" alt="Data+ · a Leitart solution">
+      <span id="label">Academy</span>
+      <span class="spacer"></span>
+      <span class="live" id="live"><i></i><span id="live-text">Connecting</span></span>
+    </header>
+
+    <main id="main" hidden>
+      <section class="ask">
+        <div class="eyebrow">Live poll · scan to answer</div>
+        <h1 id="title"></h1>
+        <div class="qr" id="qr"></div>
+        <p class="hint" id="hint">Point your phone camera at the code.</p>
+        <div class="tools">
+          <button class="btn" type="button" id="copy">Copy poll link</button>
+          <button class="btn" type="button" id="clear">Delete these answers</button>
+          <button class="btn" type="button" id="new-att">New attendee key</button>
+          <button class="btn" type="button" id="new-pre">Change presenter key</button>
+        </div>
+      </section>
+      <section class="results" aria-live="polite">
+        <div class="total"><strong id="total">0</strong><span id="total-label">answers</span></div>
+        <ul class="bars" id="bars"></ul>
+        <div class="note" id="note"></div>
+      </section>
+    </main>
+
+    <!-- Two separate steps: the presenter key is entered once (again only after an unplanned rotation),
+         the attendee key before every session (it is rotated after each one). -->
+    <form class="setup" id="setup-pre" hidden autocomplete="off">
+      <div class="eyebrow">Presenter key · once</div>
+      <p class="hint">Key <strong>academy_poll_presenter</strong> (read + delete on academy_polls). Used to show and clean up
+        the results. Stays in this browser only (localStorage) until you change it.</p>
+      <label>Presenter key
+        <input id="k-pre" type="password" required spellcheck="false">
+      </label>
+      <button class="btn primary" type="submit">Save</button>
+      <p class="msg error" id="pre-error" role="alert" hidden></p>
+    </form>
+
+    <form class="setup" id="setup-att" hidden autocomplete="off">
+      <div class="eyebrow" id="att-eyebrow">Attendee key · this session</div>
+      <p class="hint">Key <strong>academy_poll_attendee</strong> (update only). Generate a new value in the Data+ admin before
+        every session and paste it here. It goes to the phones only inside the QR code, encrypted. After the session,
+        generate a new value again: old QR codes then stop working.</p>
+      <label>Attendee key, this session's value
+        <input id="k-att" type="password" required spellcheck="false">
+      </label>
+      <button class="btn primary" type="submit" id="att-save">Check and start</button>
+      <p class="msg error" id="att-error" role="alert" hidden></p>
+    </form>
+
+    <footer>Data+ · a Leitart solution · Answers live in the Data+ table <code>academy_polls</code></footer>
+  </div>
+
+  <script src="../../assets/events.js"></script>
+  <script src="../../assets/poll.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var P = window.AcademyPoll;
+    var params = new URLSearchParams(location.search);
+    var session = P.sessionId(params.get("s"));
+    var qid = params.get("q") || "";
+    var q = P.QUESTIONS[qid];
+    var $ = function (id) { return document.getElementById(id); };
+    var REFRESH_MS = 3000;
+    var timer = null, pollUrl = "", rows = [];
+
+    if (!session || !q) {
+      document.body.innerHTML = "<p style='padding:24px'>Use poll/live/?s=03&amp;q=location (question ids: " +
+        P.esc(Object.keys(P.QUESTIONS).join(", ")) + ").</p>";
+      return;
+    }
+    $("label").textContent = "Office Hours " + session;
+    $("title").textContent = q.title;
+
+    // Time window: answers count from 3 h before to 4 h after the session start (assets/events.js).
+    // Junk written with the public attendee key at another time stays out of the count.
+    var start = null;
+    (function () {
+      var v = params.get("startsat");
+      if (v === "now") start = new Date();
+      else if (v && !isNaN(new Date(v))) start = new Date(v);
+      else {
+        var ev = (window.ACADEMY_EVENTS || []).filter(function (e) { return P.sessionId(e.folder) === session; })[0];
+        if (ev && ev.start) start = new Date(ev.start);
+      }
+    })();
+    var useWindow = params.get("all") !== "1" && start;
+    function inWindow(r) {
+      if (!useWindow) return true;
+      var t = new Date(r.timestamp);
+      return !isNaN(t) && t >= start.getTime() - 3 * 3600e3 && t <= start.getTime() + 4 * 3600e3;
+    }
+
+    // Presenter key: kept until changed. Attendee key: kept together with its session, so the
+    // next session (new value, planned rotation) asks for it again.
+    var PRE = "academy-poll-presenter-key", ATT = "academy-poll-attendee-key";
+    try { localStorage.removeItem("academy-poll-keys"); } catch (e) {} // first version kept both together
+    function read(k) { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } }
+    function write(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+    function presenterKey() { return read(PRE); }
+    function attendeeKey() {
+      try { var a = JSON.parse(read(ATT) || "null"); if (a && a.session === session && a.key) return a.key; } catch (e) {}
+      return "";
+    }
+
+    function setLive(state, text) {
+      $("live").className = "live" + (state ? " " + state : "");
+      $("live-text").textContent = text;
+    }
+
+    function showForm(id, error) {
+      clearTimeout(timer);
+      $("main").hidden = true;
+      $("setup-pre").hidden = id !== "setup-pre";
+      $("setup-att").hidden = id !== "setup-att";
+      var err = id === "setup-pre" ? $("pre-error") : $("att-error");
+      err.hidden = !error; err.textContent = error || "";
+      setLive("", "Setup");
+      var input = id === "setup-pre" ? $("k-pre") : $("k-att");
+      input.value = ""; input.focus();
+    }
+    $("att-eyebrow").textContent = "Attendee key · Office Hours " + session;
+
+    // Presenter key: checked by reading this question's answers.
+    $("setup-pre").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var key = $("k-pre").value.trim();
+      if (!key) return;
+      P.results(key, session, qid).then(function () {
+        write(PRE, key); start_();
+      }).catch(function (err) {
+        $("pre-error").textContent = err.status === 401 || err.status === 403
+          ? "This key was rejected (" + err.status + "). Check the value and its read right on academy_polls."
+          : "The Data+ Server did not answer. Check the connection and try again.";
+        $("pre-error").hidden = false;
+      });
+    });
+
+    // Attendee key: checked by writing a test row with it, which the presenter key then deletes again.
+    $("setup-att").addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var key = $("k-att").value.trim();
+      if (!key) return;
+      $("att-save").disabled = true; $("att-error").hidden = true;
+      var probeId = session + "-keycheck";
+      P.submit(key, session, "_keycheck", "ok", probeId).then(function () {
+        P.remove(presenterKey(), [probeId]).catch(function () {});
+        write(ATT, JSON.stringify({ session: session, key: key }));
+        start_();
+      }).catch(function (err) {
+        $("att-error").textContent = err.status === 401 || err.status === 403
+          ? "This key was rejected (" + err.status + "). Is it the newest value, with the update right on academy_polls?"
+          : "The Data+ Server did not answer. Check the connection and try again.";
+        $("att-error").hidden = false;
+      }).then(function () { $("att-save").disabled = false; });
+    });
+
+    function drawQr(url) {
+      if (typeof window.qrcode !== "function") {
+        $("qr").hidden = true; $("hint").textContent = "QR code needs the internet (cdnjs). Use “Copy poll link”.";
+        return;
+      }
+      var code = window.qrcode(0, "M"); code.addData(url); code.make();
+      $("qr").innerHTML = code.createSvgTag({ cellSize: 6, margin: 0, scalable: true });
+    }
+
+    function render() {
+      var kept = rows.filter(inWindow);
+      var hidden = rows.length - kept.length;
+      var byCode = {};
+      kept.forEach(function (r) {
+        var loc = P.parseLocation(r.answer);
+        if (!loc) return;
+        var g = byCode[loc.code] || (byCode[loc.code] = { code: loc.code, n: 0, cities: {} });
+        g.n++;
+        if (loc.city) {
+          var key = loc.city.toLowerCase();
+          if (!g.cities[key]) g.cities[key] = loc.city;
+        }
+      });
+      var groups = Object.keys(byCode).map(function (c) { return byCode[c]; })
+        .sort(function (a, b) { return b.n - a.n || P.countryName(a.code).localeCompare(P.countryName(b.code), "en"); });
+      var max = groups.length ? groups[0].n : 1;
+
+      $("total").textContent = kept.length;
+      $("total-label").textContent = (kept.length === 1 ? "answer" : "answers") +
+        (groups.length ? " · " + groups.length + (groups.length === 1 ? " country" : " countries") : "");
+
+      var bars = $("bars");
+      if (!groups.length) {
+        bars.innerHTML = "<li class='empty'>Waiting for the first answer…</li>";
+      } else {
+        // Reuse rows by country so the widths animate instead of jumping.
+        var existing = {};
+        Array.prototype.forEach.call(bars.querySelectorAll(".bar"), function (li) { existing[li.dataset.code] = li; });
+        bars.querySelectorAll(".empty").forEach(function (e) { e.remove(); });
+        groups.forEach(function (g, i) {
+          var li = existing[g.code];
+          if (!li) {
+            li = document.createElement("li"); li.className = "bar"; li.dataset.code = g.code;
+            li.innerHTML = "<span class='name'></span><span class='track'><b style='width:0'></b></span><span class='n'></span>";
+          }
+          delete existing[g.code];
+          var cities = Object.keys(g.cities).map(function (k) { return g.cities[k]; }).sort();
+          var shown = cities.slice(0, 5).join(", ") + (cities.length > 5 ? " +" + (cities.length - 5) : "");
+          li.querySelector(".name").innerHTML = P.esc(P.countryName(g.code)) + (shown ? "<small>" + P.esc(shown) + "</small>" : "");
+          li.querySelector(".n").textContent = g.n;
+          if (bars.children[i] !== li) bars.insertBefore(li, bars.children[i] || null);
+          requestAnimationFrame(function () { li.querySelector("b").style.width = Math.max(4, g.n / max * 100) + "%"; });
+        });
+        Object.keys(existing).forEach(function (c) { existing[c].remove(); });
+      }
+
+      var note = useWindow
+        ? "Counting answers around the session start " + start.toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })
+        : "Counting all answers for this question";
+      if (hidden) note += " · " + hidden + " outside that time not shown";
+      $("note").textContent = note;
+    }
+
+    function refresh() {
+      if (!presenterKey()) return showForm("setup-pre");
+      P.results(presenterKey(), session, qid).then(function (data) {
+        rows = data;
+        render();
+        setLive("on", "Live");
+        timer = setTimeout(refresh, REFRESH_MS);
+      }).catch(function (err) {
+        if (err.status === 401 || err.status === 403) return showForm("setup-pre", "The saved presenter key was rejected (" + err.status + "). Was it rotated? Paste the current value.");
+        setLive("err", "Reconnecting");
+        timer = setTimeout(refresh, REFRESH_MS * 2);
+      });
+    }
+
+    function start_() {
+      if (!presenterKey()) return showForm("setup-pre");
+      if (!attendeeKey()) return showForm("setup-att");
+      $("setup-pre").hidden = true; $("setup-att").hidden = true; $("main").hidden = false;
+      setLive("", "Connecting");
+      P.encryptKey(attendeeKey(), session).then(function (token) {
+        pollUrl = new URL("../", location.href).href + "?s=" + session + "&q=" + encodeURIComponent(qid) + "#t=" + token;
+        drawQr(pollUrl);
+        clearTimeout(timer);
+        refresh();
+      });
+    }
+
+    $("new-att").addEventListener("click", function () { showForm("setup-att"); });
+    $("new-pre").addEventListener("click", function () { showForm("setup-pre"); });
+    $("copy").addEventListener("click", function () {
+      navigator.clipboard.writeText(pollUrl).then(function () {
+        $("copy").textContent = "Copied"; setTimeout(function () { $("copy").textContent = "Copy poll link"; }, 1500);
+      });
+    });
+    $("clear").addEventListener("click", function () {
+      var ids = rows.map(function (r) { return r.id; });
+      if (!ids.length) return;
+      if (!confirm("Delete all " + ids.length + " answers to “" + q.title + "” of Office Hours " + session + "? This cannot be undone.")) return;
+      P.remove(presenterKey(), ids).catch(function (err) {
+        alert("Delete failed (" + (err.status || "no answer") + "). Does the presenter key have the delete right?");
+      }).then(function () { rows = []; $("bars").innerHTML = ""; clearTimeout(timer); refresh(); });
+    });
+
+    start_();
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Data+ Academy · Live poll</title>
+  <meta name="robots" content="noindex">
+  <script>
+    // /poll → /poll/ : the relative paths (../assets/…) only resolve with the trailing slash.
+    if (!/\/$|\.html?$/.test(location.pathname)) location.replace(location.pathname + "/" + location.search + location.hash);
+  </script>
+  <link rel="icon" type="image/png" href="../assets/logos/logo-grau.png">
+  <script>
+    try { var t = localStorage.getItem("academy-theme"); if (t === "light" || t === "dark") document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <!-- Attendee side of the live poll: opened from the QR code, link ?s=<session>&q=<question>#t=<token>. -->
+  <style>
+    @font-face { font-family: "Montserrat"; font-weight: 400; font-display: swap; src: url("../assets/fonts/montserrat-400.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 600; font-display: swap; src: url("../assets/fonts/montserrat-600.woff2") format("woff2"); }
+    @font-face { font-family: "Montserrat"; font-weight: 700; font-display: swap; src: url("../assets/fonts/montserrat-700.woff2") format("woff2"); }
+    :root {
+      --bg: #2E353A; --surface: #3A4248; --fg: rgba(255, 255, 255, .80); --fg-strong: #FFFFFF; --muted: #9AA3A8;
+      --line: rgba(255, 255, 255, .14); --accent: #4CA0AA; --accent-ink: #0F2326; --focus: #FABB00; --error: #E64435;
+      --logo-dark: block; --logo-light: none; color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #F2F5F5; --surface: #FFFFFF; --fg: #3B4449; --fg-strong: #232A2D; --muted: #5F666A;
+      --line: rgba(59, 68, 73, .16); --accent: #266874; --accent-ink: #FFFFFF; --focus: #266874; --error: #B3524B;
+      --logo-dark: none; --logo-light: block; color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { min-height: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 "Montserrat", Arial, Helvetica, sans-serif; }
+    .page { max-width: 520px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; gap: 28px;
+      padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+    header { display: flex; align-items: center; gap: 12px; }
+    .logo { height: 36px; width: auto; }
+    .logo-on-dark { display: var(--logo-dark); }
+    .logo-on-light { display: var(--logo-light); }
+    header span { font-weight: 600; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); padding-left: 12px; border-left: 1px solid var(--line); }
+    main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+    .eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+    h1 { margin: 0; overflow-wrap: anywhere; color: var(--fg-strong); font-size: 28px; line-height: 1.15; font-weight: 600; }
+    .lead { margin: 0; color: var(--muted); }
+    form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+    label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--fg-strong); }
+    label small { font-weight: 400; color: var(--muted); }
+    select, input { width: 100%; font: inherit; font-size: 17px; color: var(--fg-strong); background: var(--surface);
+      border: 1px solid var(--line); border-radius: 14px 0 14px 5px; padding: 12px 14px; }
+    select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    button { font: inherit; font-weight: 600; font-size: 17px; cursor: pointer; border: 0; padding: 14px 22px;
+      color: var(--accent-ink); background: var(--accent); border-radius: 28px 0 28px 10px; }
+    button[disabled] { opacity: .6; cursor: default; }
+    .link-btn { background: transparent; color: var(--accent); padding: 4px 0; font-size: 15px; justify-self: start; border-radius: 0; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 20px; display: grid; gap: 10px; }
+    .card strong { color: var(--fg-strong); font-size: 20px; }
+    .msg { margin: 0; font-size: 14px; }
+    .msg.error { color: var(--error); }
+    footer { margin-top: auto; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <img class="logo logo-on-dark" src="../assets/logos/logo-weiss.png" alt="Data+ · a Leitart solution">
+      <img class="logo logo-on-light" src="../assets/logos/logo-grau.png" alt="Data+ · a Leitart solution">
+      <span>Academy</span>
+    </header>
+
+    <main>
+      <div class="eyebrow" id="eyebrow">Live poll</div>
+      <h1 id="title">Live poll</h1>
+      <p class="lead" id="lead"></p>
+
+      <form id="form" hidden>
+        <label>Country
+          <select id="country" required><option value="">Choose your country…</option></select>
+        </label>
+        <label>City <small>(optional)</small>
+          <input id="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="e.g. Vienna">
+        </label>
+        <button type="submit" id="send">Send</button>
+        <p class="msg error" id="error" role="alert" hidden></p>
+      </form>
+
+      <div class="card" id="done" hidden>
+        <span class="eyebrow">Thank you</span>
+        <strong id="done-answer"></strong>
+        <p class="msg">Your answer is on the presenter's screen now.</p>
+        <button type="button" class="link-btn" id="change">Change my answer</button>
+      </div>
+
+      <div class="card" id="closed" hidden>
+        <strong id="closed-title">This poll is closed</strong>
+        <p class="msg" id="closed-text">Thanks for stopping by. See you at the next Data+ Office Hours.</p>
+      </div>
+    </main>
+
+    <footer>Data+ · a Leitart solution · Answers go to a Data+ table, nothing else about you is stored.</footer>
+  </div>
+
+  <script src="../assets/poll.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var P = window.AcademyPoll;
+    var params = new URLSearchParams(location.search);
+    var session = P.sessionId(params.get("s"));
+    var qid = params.get("q") || "";
+    var q = P.QUESTIONS[qid];
+    var $ = function (id) { return document.getElementById(id); };
+
+    function closed(title, text) {
+      $("form").hidden = true; $("done").hidden = true; $("closed").hidden = false;
+      if (title) $("closed-title").textContent = title;
+      if (text) $("closed-text").textContent = text;
+    }
+
+    if (!session || !q) {
+      $("title").textContent = "Live poll";
+      return closed("This link is incomplete", "Please scan the QR code shown in the session again.");
+    }
+    $("eyebrow").textContent = "Office Hours " + session + " · Live poll";
+    $("title").textContent = q.title;
+    $("lead").textContent = q.lead || "";
+
+    // The token arrives in the #fragment (never sent to a server). Keep it for this tab and take it
+    // out of the address bar, so a screenshot or a shared link of this page does not carry it.
+    var store = "academy-poll-t-" + session;
+    var m = /(?:^#|&)t=([A-Za-z0-9_-]+)/.exec(location.hash);
+    if (m) {
+      try { sessionStorage.setItem(store, m[1]); } catch (e) {}
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+    var token = m ? m[1] : (function () { try { return sessionStorage.getItem(store) || ""; } catch (e) { return ""; } })();
+    if (!token) return closed("This link is incomplete", "Please scan the QR code shown in the session again.");
+
+    var done = "academy-poll-answer-" + session + "-" + qid;
+
+    P.decryptKey(token, session).then(function (apiKey) {
+      var sel = $("country");
+      P.countries().forEach(function (c) {
+        var o = document.createElement("option"); o.value = c.code; o.textContent = c.name; sel.appendChild(o);
+      });
+      var prev = null;
+      try { prev = P.parseLocation(localStorage.getItem(done)); } catch (e) {}
+      sel.value = prev ? prev.code : P.guessCountry();
+      if (prev) $("city").value = prev.city;
+
+      function showDone(answer) {
+        var loc = P.parseLocation(answer);
+        $("done-answer").textContent = loc ? P.countryName(loc.code) + (loc.city ? " · " + loc.city : "") : answer;
+        $("form").hidden = true; $("done").hidden = false;
+      }
+      if (prev) showDone(P.formatLocation(prev.code, prev.city)); else $("form").hidden = false;
+
+      $("change").addEventListener("click", function () { $("done").hidden = true; $("form").hidden = false; sel.focus(); });
+
+      $("form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        if (!sel.value) return sel.focus();
+        var answer = P.formatLocation(sel.value, $("city").value);
+        $("send").disabled = true; $("error").hidden = true;
+        P.submit(apiKey, session, qid, answer).then(function () {
+          try { localStorage.setItem(done, answer); } catch (e) {}
+          showDone(answer);
+        }).catch(function (err) {
+          if (err.status === 401 || err.status === 403) return closed();
+          $("error").textContent = "That did not go through. Please try again.";
+          $("error").hidden = false;
+        }).then(function () { $("send").disabled = false; });
+      });
+    }).catch(function () {
+      closed("This link is not valid", "Please scan the QR code shown in the session again.");
+    });
+  })();
+  </script>
+</body>
+</html>
