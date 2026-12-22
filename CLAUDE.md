@@ -232,8 +232,13 @@ Data+ Server DB API (`https://mbztkwjxpv.dataplus.leitart.de`, CORS open), no ot
 - The attendee key reaches the phones as an AES-GCM token in the link fragment (`#t=`). The
   decryption constant is public in `assets/poll.js`: this hides the key from the link, it does
   not protect it. Key rotation after the session is the protection.
-- Question bank in `assets/poll.js`: `location` (country + city) and `feedback` (series: rating
-  1–5, choice of next topic, optional comment). Step types: location, rating, choice, text.
+- Question bank in `assets/poll.js`: `intro` (series: role, then country + city), `location`
+  (country + city alone) and `feedback` (series: rating 1–5, choice of next topic, optional comment).
+  Step types: location, rating, choice, text.
+- **Standard for every session from #3 on (2026-12-22):** an opening "Live poll" block with
+  `poll: "intro"` (role: Current Data+ customer / Interested in Data+ / Data+ partner / Just looking
+  around; stored as `intro.role`, `intro.location`) and a closing `poll: "feedback"` block. Keep the
+  option texts unchanged across sessions so the answers stay comparable.
 - In an event: block field `poll: "<poll id>"` (3/academy.js). With `?presenter=1` the block
   embeds `poll/live/`; visitors see a note. Results count only answers from 3 h before to 4 h
   after the session start (`&startsat=now` / `&all=1` on `poll/live/` for tests).

@@ -37,6 +37,16 @@
   //   optional: true  the step can be skipped
   // Stored per step: question = <id> for a single question, <id>.<step id> in a series.
   var QUESTIONS = {
+    // standard opening poll of every session (since Office Hours 03): who is here, then where from
+    intro: {
+      title: "Who's joining today?",
+      lead: "Two quick questions, about 20 seconds.",
+      steps: [
+        { id: "role", type: "choice", title: "Which of these describes you?",
+          options: ["Current Data+ customer", "Interested in Data+", "Data+ partner", "Just looking around"] },
+        { id: "location", type: "location", title: "Where are you joining from?" }
+      ]
+    },
     location: {
       title: "Where are you joining from?",
       lead: "Pick your country. Add your city if you like.",
@@ -73,9 +83,14 @@
     if (code === "XK") return "Kosovo";
     try { return names.of(code) || code; } catch (e) { return code; }
   }
+  // Most likely countries first in the attendee's list, in this order; the rest follow alphabetically.
+  var TOP_COUNTRIES = ["DE", "CH", "AT", "PL", "TR"];
   function countries() {
-    return COUNTRY_CODES.map(function (c) { return { code: c, name: countryName(c) }; })
+    var top = TOP_COUNTRIES.map(function (c) { return { code: c, name: countryName(c), top: true }; });
+    var rest = COUNTRY_CODES.filter(function (c) { return TOP_COUNTRIES.indexOf(c) < 0; })
+      .map(function (c) { return { code: c, name: countryName(c) }; })
       .sort(function (a, b) { return a.name.localeCompare(b.name, "en"); });
+    return top.concat(rest);
   }
   // Region from the browser language (de-AT → AT), to preselect the country.
   function guessCountry() {

@@ -200,7 +200,10 @@
       if (step.type === "location") {
         var p = P.parseLocation(prev);
         f.innerHTML = '<label>Country <select id="country" required><option value="">Choose your country…</option>' +
-          P.countries().map(function (c) { return '<option value="' + c.code + '">' + P.esc(c.name) + "</option>"; }).join("") +
+          P.countries().map(function (c, i, all) {
+            var sep = i && all[i - 1].top && !c.top ? '<option disabled>──────────</option>' : "";
+            return sep + '<option value="' + c.code + '">' + P.esc(c.name) + "</option>";
+          }).join("") +
           '</select></label><label style="margin-top:14px">City <small>(optional)</small>' +
           '<input id="city" type="text" maxlength="60" autocomplete="address-level2" placeholder="e.g. Vienna"></label>';
         $("country").value = p ? p.code : P.guessCountry();

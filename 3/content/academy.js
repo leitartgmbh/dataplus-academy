@@ -84,10 +84,10 @@
           {
             from: 3, minutes: 2, frame: true,
             tag: { label: "Live poll", color: "gold" },
-            title: "Where are you joining from?",
+            title: "Who's joining today?",
             chip: "Live poll",
-            text: "Scan the QR code with your phone and tell us where you are. The answers appear live, stored in a Data+ table.",
-            poll: "location"
+            text: "Scan the QR code with your phone: are you a Data+ customer, a partner or just curious, and where are you joining from? The answers appear live, stored in a Data+ table.",
+            poll: "intro"
           },
           {
             from: 5, minutes: 17,
